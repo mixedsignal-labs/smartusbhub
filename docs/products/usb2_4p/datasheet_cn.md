@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 4CH USB2.0 技术规格书
+# 智能程控 USB2.0 4口集线器 Pro 技术规格书
 
 [English](./datasheet.md)
 
@@ -6,14 +6,14 @@
 
 | 文档项 | 内容 |
 | --- | --- |
-| 适用产品 | SmartUSBHub Pro 4CH USB2.0 |
+| 适用产品 | 智能程控 USB2.0 4口集线器 Pro |
 | 订购代码 | `HBP_USB2_4CH`、`HBP_USB2_4CH_PSU` |
 | 文档版本 | v1.0 |
 | 发布日期 | 2026-07-23 |
 
 ## 1 产品概述
 
-SmartUSBHub Pro 4CH USB2.0 是一款四端口可编程 USB 2.0 High-Speed 集线器。设备可按通道独立控制下行端口的 VBUS 和 USB 2.0 D+ / D-，并测量各通道的 VBUS 电压和输出电流。产品适用于研发调试、自动化测试、生产验证和远程 USB 设备管理。
+智能程控 USB2.0 4口集线器 Pro 是一款四端口可编程 USB 2.0 High-Speed 集线器。设备可按通道独立控制下行端口的 VBUS 和 USB 2.0 D+ / D-，并测量各通道的 VBUS 电压和输出电流。产品适用于研发调试、自动化测试、生产验证和远程 USB 设备管理。
 
 ### 1.1 型号差异
 
@@ -36,7 +36,7 @@ SmartUSBHub Pro 4CH USB2.0 是一款四端口可编程 USB 2.0 High-Speed 集线
 
 ### 2.1 系统框图
 
-![图 2-1 SmartUSBHub Pro 4CH USB2.0 系统框图](./assets/system_block_diagram_zh.svg)
+![图 2-1 智能程控 USB2.0 4口集线器 Pro 系统框图](./assets/system_block_diagram_zh.svg)
 
 DATA 口承载下行设备与主机之间的 USB 数据；CMD 口枚举为 USB CDC 串口并接收控制指令。DATA、CMD 和 AUX POWER 均可向 5 V 电源轨供电。
 
@@ -151,7 +151,7 @@ DATA 口承载下行设备与主机之间的 USB 数据；CMD 口枚举为 USB C
 
 | 文档 | 链接 |
 | --- | --- |
-| SmartUSBHub Pro 4CH USB2.0 使用指南 | [查看文档](./user_guide_cn.md) |
+| 智能程控 USB2.0 4口集线器 Pro 使用指南 | [查看文档](./user_guide_cn.md) |
 | SmartUSBHub 通信协议 | [查看文档](../../protocol_cn.md) |
 | SmartUSBHub 文档目录 | [查看文档](../../README_cn.md) |
 | SmartUSBHub Python 库说明 | [查看文档](../../../README_cn.md) |

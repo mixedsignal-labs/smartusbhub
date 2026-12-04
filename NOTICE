@@ -1,17 +1,24 @@
-SmartUSBHub Python SDK
+SmartUSBHub SDK and Communication Protocol
 
 Copyright (c) 2026 MixedSignalLab
 Author: zhang <mixedsignallab@outlook.com>
 
-License notice:
-This SDK is licensed under the Apache License, Version 2.0. Under Section 4
-of Apache-2.0, redistribution of this SDK or derivative works must keep the
-license, copyright notices, and attribution notices from this NOTICE file in
-a readable form, such as a NOTICE file, accompanying documentation, release
-notes, source-code notices, or a suitable about/notice display.
+Licensor / 授权方: 混合电子科技
+Brand / 品牌: MixedSignalLab
+Legal email / 法务邮箱: legal@mixedsignallab.com
 
-Chinese notice:
-如将本 SDK 或示例集成到其他系统、产品、测试平台或随软件包分发，
-请依照 Apache-2.0 第 4 条保留许可证、版权声明以及本 NOTICE 文件中的
-作者/署名信息；可放在 NOTICE 文件、随附文档、发布说明、源代码声明或
-合适的关于/声明页面中。
+This distribution uses the MixedSignalLab SmartUSBHub SDK and Communication
+Protocol License 1.0. The SDK and communication protocol materials covered by
+the license may only be used to support genuine MixedSignalLab SmartUSBHub
+hardware. The source code and protocol materials may be published and
+redistributed free of charge, and the SDK may be integrated into commercial
+applications. The licensed materials themselves may not be sold, rented or
+offered for a separate fee. Include LICENSE, retain applicable copyright and
+attribution notices, and identify any modifications when redistributing the
+licensed materials. See LICENSE for the full terms.
+
+本分发版本采用 MixedSignalLab SmartUSBHub SDK 与通信协议许可 1.0。适用本许可的
+SDK 和通信协议资料仅可用于支持 MixedSignalLab 正品 SmartUSBHub 硬件。源码和
+协议资料可以公开和免费再分发，SDK 可以集成到商业应用中。受许可资料本身不得
+出售、出租或单独收费。再分发时须附上 LICENSE、保留适用的版权和署名声明，
+并标明所做的修改。完整条款见 LICENSE。

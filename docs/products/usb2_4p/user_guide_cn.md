@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 4CH USB2.0
+# 智能程控 USB2.0 4口集线器 Pro
 
 [下载 PDF](./downloads/user-guide-zh.pdf)
 
@@ -15,7 +15,9 @@
 
 ### 1.1 目的和适用范围
 
-本说明书适用于 SmartUSBHub Pro 4CH USB2.0。HBP_USB2_4CH 与 HBP_USB2_4CH_PSU 的功能相同；后者随附 5 V / 2 A 电源适配器。
+本说明书适用于 智能程控 USB2.0 4口集线器 Pro。HBP_USB2_4CH 与 HBP_USB2_4CH_PSU 的功能相同；后者随附 5 V / 2 A 电源适配器。
+
+配置后缀：_ADC 表示外部高精度 ADC，_ETH 表示以太网，_ADC_ETH 表示外部高精度 ADC＋以太网。可供配置以产品规格和订单为准；内部 ADC 不使用 _ADC 后缀。SDK 通过 get_product_subtype() 读取设备声明的配置，未声明时为未知。
 
 
 ### 1.2 目标用户
@@ -189,8 +191,8 @@
 
 | 订购代码 | 产品 | 电源适配器 |
 | --- | --- | --- |
-| HBP_USB2_4CH | SmartUSBHub Pro 4CH USB2.0 | 不随附 |
-| HBP_USB2_4CH_PSU | SmartUSBHub Pro 4CH USB2.0 | 5 V / 2 A |
+| HBP_USB2_4CH | 智能程控 USB2.0 4口集线器 Pro | 不随附 |
+| HBP_USB2_4CH_PSU | 智能程控 USB2.0 4口集线器 Pro | 5 V / 2 A |
 
 订购链接：[淘宝官方商品页](https://item.taobao.com/item.htm?id=687666588208)
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 MixedSignalLab
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MixedSignalLab-SmartUSBHub-SDK
 # Author: zhang <mixedsignallab@outlook.com>
 # Website: https://www.mixedsignallab.com
 # See LICENSE for license terms and NOTICE for attribution.
@@ -23,7 +23,7 @@ import time
 
 # Allow running from a source checkout: add the package root to sys.path.
 script_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(os.path.dirname(os.path.dirname(script_dir)))
+project_root = os.path.dirname(os.path.dirname(script_dir))
 if project_root not in sys.path:
     sys.path.insert(0, project_root)
 

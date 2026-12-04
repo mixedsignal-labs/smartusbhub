@@ -1,0 +1,844 @@
+{
+  "format": 1,
+  "wire_id": "b254b6c21822aa7302",
+  "detail_order": [
+    "device",
+    "measurement",
+    "diagnostics",
+    "options",
+    "filtering",
+    "alerts",
+    "defaults"
+  ],
+  "sections": {
+    "summary": 0,
+    "measurement": 1,
+    "device": 2,
+    "alerts": 3,
+    "diagnostics": 4,
+    "filtering": 5,
+    "defaults": 6,
+    "options": 7
+  },
+  "fields": {
+    "debug": {
+      "id": 1,
+      "type": "bool"
+    },
+    "adc_installed": {
+      "id": 2,
+      "type": "bool"
+    },
+    "adc_bits": {
+      "id": 3,
+      "type": "nullable_u32"
+    },
+    "eth_installed": {
+      "id": 4,
+      "type": "bool"
+    },
+    "current_session_min": {
+      "id": 5,
+      "type": "u32"
+    },
+    "total_runtime_min": {
+      "id": 6,
+      "type": "u32"
+    },
+    "longest_session_min": {
+      "id": 7,
+      "type": "u32"
+    },
+    "boot_count": {
+      "id": 8,
+      "type": "u32"
+    },
+    "watchdog_reset_count": {
+      "id": 9,
+      "type": "u32"
+    },
+    "params_page_write_count": {
+      "id": 10,
+      "type": "u32"
+    },
+    "time_valid": {
+      "id": 11,
+      "type": "bool"
+    },
+    "unix_time_s": {
+      "id": 12,
+      "type": "nullable_u32"
+    },
+    "reset_flags": {
+      "id": 13,
+      "type": "u32"
+    },
+    "uptime_ms": {
+      "id": 14,
+      "type": "u32"
+    },
+    "reset_history": {
+      "id": 15,
+      "type": "4u32"
+    },
+    "reset_history_count": {
+      "id": 16,
+      "type": "u32"
+    },
+    "reset_history_saved": {
+      "id": 17,
+      "type": "bool"
+    },
+    "model": {
+      "id": 18,
+      "type": "text"
+    },
+    "subtype": {
+      "id": 19,
+      "type": "u32"
+    },
+    "build": {
+      "id": 20,
+      "type": "text"
+    },
+    "bootloader": {
+      "id": 21,
+      "type": "text"
+    },
+    "serial": {
+      "id": 22,
+      "type": "text"
+    },
+    "container": {
+      "id": 23,
+      "type": "text"
+    },
+    "protocol": {
+      "id": 24,
+      "type": "text"
+    },
+    "channel_count": {
+      "id": 25,
+      "type": "u32"
+    },
+    "usb_hub_max_speed_mbps": {
+      "id": 26,
+      "type": "u32"
+    },
+    "power_on_stagger_ms": {
+      "id": 27,
+      "type": "u32"
+    },
+    "port_max_current_ma": {
+      "id": 28,
+      "type": "u32"
+    },
+    "auth": {
+      "id": 29,
+      "type": "bool"
+    },
+    "protection_trip_count": {
+      "id": 30,
+      "type": "u32"
+    },
+    "default_ocp": {
+      "id": 31,
+      "type": "u32"
+    },
+    "channel_mask": {
+      "id": 32,
+      "type": "u32"
+    },
+    "groups": {
+      "id": 33,
+      "type": "groups"
+    },
+    "temperature": {
+      "id": 34,
+      "type": "bool"
+    },
+    "overcurrent": {
+      "id": 35,
+      "type": "oc"
+    },
+    "alerts": {
+      "id": 36,
+      "type": "alerts"
+    },
+    "vi": {
+      "id": 37,
+      "type": "bool"
+    },
+    "capture": {
+      "id": 38,
+      "type": "bool"
+    },
+    "rates": {
+      "id": 39,
+      "type": "rates"
+    },
+    "usb2": {
+      "id": 40,
+      "type": "bool"
+    },
+    "usb3": {
+      "id": 41,
+      "type": "bool"
+    },
+    "host": {
+      "id": 42,
+      "type": "bool"
+    },
+    "host_ids": {
+      "id": 43,
+      "type": "host_ids"
+    },
+    "buttons": {
+      "id": 44,
+      "type": "bool"
+    },
+    "port_info": {
+      "id": 45,
+      "type": "bool"
+    },
+    "v_numerator": {
+      "id": 46,
+      "type": "u32"
+    },
+    "v_denominator": {
+      "id": 47,
+      "type": "u32"
+    },
+    "v_max": {
+      "id": 48,
+      "type": "ratio"
+    },
+    "internal_bits": {
+      "id": 49,
+      "type": "u32"
+    },
+    "i_numerator": {
+      "id": 50,
+      "type": "u32"
+    },
+    "i_denominator": {
+      "id": 51,
+      "type": "u32"
+    },
+    "i_max": {
+      "id": 52,
+      "type": "ratio"
+    },
+    "zero_below": {
+      "id": 53,
+      "type": "u32"
+    },
+    "wifi": {
+      "id": 54,
+      "type": "nullable_bool"
+    },
+    "low_current": {
+      "id": 55,
+      "type": "nullable_bool"
+    },
+    "levels": {
+      "id": 56,
+      "type": "levels"
+    },
+    "eth_error_text": {
+      "id": 87,
+      "type": "text"
+    },
+    "eth_module": {
+      "id": 86,
+      "type": "text"
+    },
+    "eth_version": {
+      "id": 57,
+      "type": "text"
+    },
+    "mac": {
+      "id": 58,
+      "type": "text"
+    },
+    "ip": {
+      "id": 59,
+      "type": "text"
+    },
+    "mask": {
+      "id": 60,
+      "type": "text"
+    },
+    "gateway": {
+      "id": 61,
+      "type": "text"
+    },
+    "wifi_module": {
+      "id": 62,
+      "type": "text"
+    },
+    "wifi_version": {
+      "id": 63,
+      "type": "text"
+    },
+    "ssid": {
+      "id": 64,
+      "type": "text"
+    },
+    "wifi_ip": {
+      "id": 65,
+      "type": "text"
+    },
+    "tcp_port": {
+      "id": 66,
+      "type": "u32"
+    },
+    "verified": {
+      "id": 67,
+      "type": "bool"
+    },
+    "wifi_mac": {
+      "id": 78,
+      "type": "text"
+    },
+    "specified_voltage_range": {
+      "id": 79,
+      "type": "range_i32"
+    },
+    "specified_current_range": {
+      "id": 80,
+      "type": "range_i32"
+    },
+    "filter_modes": {
+      "id": 81,
+      "type": "filter_modes"
+    },
+    "keep_connection": {
+      "id": 83,
+      "type": "bool"
+    },
+    "mode_power_cycle": {
+      "id": 89,
+      "type": "bool"
+    },
+    "bc12": {
+      "id": 88,
+      "type": "bool"
+    },
+    "port_link_report": {
+      "id": 85,
+      "type": "bool"
+    },
+    "indicators": {
+      "id": 84,
+      "type": "indicators"
+    }
+  },
+  "profiles": {
+    "summary": {
+      "both": {
+        "identity": {
+          "model": "$model",
+          "subtype_mask": "$subtype",
+          "firmware_build": "$build",
+          "usb_hub": {
+            "serial": "$serial",
+            "container_id": "$container"
+          },
+          "bootloader_version": "$?bootloader"
+        },
+        "protocol": {
+          "version": "$protocol",
+          "capability_schema": 2,
+          "advertised_detail_groups": "$groups"
+        },
+        "specifications": {
+          "channel_count": "$channel_count",
+          "usb_hub_max_speed_mbps": "$usb_hub_max_speed_mbps",
+          "power_on_stagger_ms": "$?power_on_stagger_ms",
+          "port_max_current_ma": "$?port_max_current_ma"
+        },
+        "factory_defaults": {},
+        "diagnostics": {},
+        "options": {},
+        "capabilities": {
+          "usb_hub": {
+            "supported": true
+          },
+          "authentication": "$auth",
+          "overcurrent": "$overcurrent",
+          "alerts": "$alerts",
+          "system_temperature": {
+            "supported": "$temperature"
+          },
+          "measurement": {
+            "supported": "$vi",
+            "controllable": "$vi",
+            "channel_mask": "$channel_mask",
+            "voltage_readable": "$vi",
+            "current_readable": "$vi",
+            "power_readable": "$vi",
+            "measurement_stream_supported": "$vi",
+            "batch_capture_supported": "$capture",
+            "sample_rates_sps": "$rates"
+          }
+        }
+      }
+    },
+    "measurement": {
+      "none": {
+        "section": "measurement",
+        "capabilities": {
+          "measurement": {
+            "source": null,
+            "power_source": null
+          }
+        },
+        "specifications": {
+          "measurement": {}
+        }
+      },
+      "pac": {
+        "section": "measurement",
+        "capabilities": {
+          "measurement": {
+            "source": "hardware_monitor",
+            "power_source": "hardware_monitor"
+          }
+        },
+        "specifications": {
+          "measurement": {
+            "voltage": {
+              "unit": "mV",
+              "protocol_step": 1,
+              "output_step": 1,
+              "adc_bits": 16,
+              "adc_lsb": {
+                "numerator": 9000,
+                "denominator": 65536
+              },
+              "nominal_range": {
+                "min": 0,
+                "max": 9000
+              },
+              "accuracy": null,
+              "specified_range": "$?specified_voltage_range"
+            },
+            "current": {
+              "unit": "mA",
+              "protocol_step": 1,
+              "output_step": 1,
+              "adc_bits": 16,
+              "adc_lsb": {
+                "numerator": 5000,
+                "denominator": 65536
+              },
+              "nominal_range": {
+                "min": 0,
+                "max": 5000
+              },
+              "accuracy": null,
+              "zero_below": 0,
+              "specified_range": "$?specified_current_range"
+            }
+          }
+        }
+      },
+      "ina": {
+        "section": "measurement",
+        "capabilities": {
+          "measurement": {
+            "source": "multi_channel_monitor",
+            "power_source": "voltage_times_current"
+          }
+        },
+        "specifications": {
+          "measurement": {
+            "voltage": {
+              "unit": "mV",
+              "protocol_step": 1,
+              "output_step": 8,
+              "adc_bits": 13,
+              "adc_lsb": {
+                "numerator": 8,
+                "denominator": 1
+              },
+              "nominal_range": {
+                "min": 0,
+                "max": 32768
+              },
+              "accuracy": null,
+              "specified_range": "$?specified_voltage_range"
+            },
+            "current": {
+              "unit": "mA",
+              "protocol_step": 1,
+              "output_step": 1,
+              "adc_bits": 13,
+              "adc_lsb": {
+                "numerator": 1,
+                "denominator": 1
+              },
+              "nominal_range": {
+                "min": 0,
+                "max": 4096
+              },
+              "accuracy": null,
+              "zero_below": 3,
+              "specified_range": "$?specified_current_range"
+            }
+          }
+        }
+      },
+      "internal": {
+        "section": "measurement",
+        "capabilities": {
+          "measurement": {
+            "source": "internal_adc",
+            "power_source": "voltage_times_current"
+          }
+        },
+        "specifications": {
+          "measurement": {
+            "voltage": {
+              "unit": "mV",
+              "protocol_step": 1,
+              "output_step": 1,
+              "adc_bits": "$internal_bits",
+              "adc_lsb": {
+                "numerator": "$v_numerator",
+                "denominator": "$v_denominator"
+              },
+              "nominal_range": {
+                "min": 0,
+                "max": "$v_max"
+              },
+              "accuracy": null,
+              "specified_range": "$?specified_voltage_range"
+            },
+            "current": {
+              "unit": "mA",
+              "protocol_step": 1,
+              "output_step": null,
+              "adc_bits": "$internal_bits",
+              "adc_lsb": {
+                "numerator": "$i_numerator",
+                "denominator": "$i_denominator"
+              },
+              "nominal_range": {
+                "min": 0,
+                "max": "$i_max"
+              },
+              "accuracy": null,
+              "zero_below": "$zero_below",
+              "specified_range": "$?specified_current_range"
+            }
+          }
+        }
+      }
+    },
+    "device": {
+      "both": {
+        "section": "device",
+        "capabilities": {
+          "channel_control": {
+            "port_power_switchable": true,
+            "usb2_data_connection_switchable": "$usb2",
+            "usb3_data_connection_switchable": "$usb3",
+            "power_interlock_configurable": true,
+            "port_state_restore_configurable": true,
+            "current_limit_selectable": false,
+            "mode_change_cycles_vbus": "$?mode_power_cycle",
+            "bc12_configurable": "$?bc12",
+            "keep_data_connection_supported": "$?keep_connection",
+            "default_power_state_configurable": true,
+            "usb2_data_default_connection_configurable": "$usb2",
+            "usb3_data_default_connection_configurable": "$usb3"
+          },
+          "upstream_host": {
+            "host_selection_supported": "$host",
+            "allowed_host_ids": "$host_ids"
+          },
+          "device_management": {
+            "device_details_readable": true,
+            "device_address_configurable": true,
+            "device_reboot_supported": true,
+            "factory_reset_supported": true,
+            "hub_reset_supported": "$host",
+            "device_identification_supported": true,
+            "debug_log_stream_supported": "$debug",
+            "physical_buttons_configurable": "$buttons",
+            "device_alias_configurable": true,
+            "channel_names_configurable": true,
+            "port_device_info_supported": "$port_info",
+            "port_link_report": "$?port_link_report"
+          },
+          "indicators": "$?indicators"
+        }
+      }
+    },
+    "alerts": {
+      "pac": {
+        "section": "alerts",
+        "capabilities": {
+          "alerts": {
+            "supported_actions": [
+              "notify",
+              "power_off_lock"
+            ],
+            "alert_event_subscription_supported": true,
+            "trip_outputs": [
+              "power",
+              "usb2_data",
+              "usb3_data"
+            ],
+            "types": {
+              "overcurrent": {
+                "threshold": {
+                  "unit": "mA",
+                  "min": 0,
+                  "max": 4999
+                }
+              },
+              "undercurrent": {
+                "threshold": {
+                  "unit": "mA",
+                  "min": 0,
+                  "max": 4999
+                }
+              },
+              "overvoltage": {
+                "threshold": {
+                  "unit": "mV",
+                  "min": 0,
+                  "max": 8999
+                }
+              },
+              "undervoltage": {
+                "threshold": {
+                  "unit": "mV",
+                  "min": 0,
+                  "max": 8999
+                }
+              },
+              "overpower": {
+                "threshold": {
+                  "unit": "mW",
+                  "min": 0,
+                  "max": 44999
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "diagnostics": {
+      "both": {
+        "section": "diagnostics",
+        "diagnostics": {
+          "system_runtime": {
+            "current_session_min": "$current_session_min",
+            "total_runtime_min": "$total_runtime_min",
+            "longest_session_min": "$longest_session_min",
+            "boot_count": "$boot_count",
+            "watchdog_reset_count": "$watchdog_reset_count",
+            "params_page_write_count": "$params_page_write_count",
+            "protection_trip_count": "$?protection_trip_count"
+          },
+          "time_valid": "$time_valid",
+          "unix_time_s": "$unix_time_s",
+          "reset_flags": "$reset_flags",
+          "uptime_ms": "$uptime_ms",
+          "reset_history": "$reset_history",
+          "reset_history_count": "$reset_history_count",
+          "reset_history_saved": "$reset_history_saved"
+        }
+      }
+    },
+    "filtering": {
+      "pac": {
+        "section": "filtering",
+        "capabilities": {
+          "measurement": {
+            "filtering": {
+              "profiles": "$filter_modes",
+              "software_average": {
+                "location": "firmware",
+                "mode": "rolling",
+                "warmup": "available_samples",
+                "applies_to": [
+                  "voltage",
+                  "current"
+                ]
+              }
+            }
+          }
+        },
+        "factory_defaults": {
+          "measurement": {
+            "filter": "$filter_default"
+          }
+        }
+      }
+    },
+    "defaults": {
+      "pac": {
+        "section": "defaults",
+        "factory_defaults": {
+          "alerts": {
+            "overcurrent": {
+              "enabled": true,
+              "threshold": {
+                "value": "$default_ocp",
+                "unit": "mA"
+              },
+              "consecutive_samples": 1,
+              "action": "notify"
+            },
+            "undercurrent": {
+              "enabled": false,
+              "threshold": {
+                "value": 0,
+                "unit": "mA"
+              },
+              "consecutive_samples": 1,
+              "action": "notify"
+            },
+            "overvoltage": {
+              "enabled": false,
+              "threshold": {
+                "value": 0,
+                "unit": "mV"
+              },
+              "consecutive_samples": 1,
+              "action": "notify"
+            },
+            "undervoltage": {
+              "enabled": false,
+              "threshold": {
+                "value": 0,
+                "unit": "mV"
+              },
+              "consecutive_samples": 1,
+              "action": "notify"
+            },
+            "overpower": {
+              "enabled": false,
+              "threshold": {
+                "value": 0,
+                "unit": "mW"
+              },
+              "consecutive_samples": 1,
+              "action": "notify"
+            }
+          }
+        }
+      }
+    },
+    "options": {
+      "both": {
+        "section": "options",
+        "options": {
+          "high_precision_adc": {
+            "installed": "$adc_installed",
+            "adc_bits": "$adc_bits"
+          },
+          "ethernet": {
+            "installed": "$eth_installed",
+            "info": "$eth_info"
+          },
+          "wifi": {
+            "installed": "$wifi",
+            "info": "$wifi_info"
+          },
+          "low_current_keep_alive": {
+            "installed": "$low_current",
+            "nominal_current_levels_ma": "$levels"
+          }
+        }
+      }
+    }
+  },
+  "families": {
+    "none": 0,
+    "pac": 1,
+    "ina": 2,
+    "internal": 3
+  },
+  "enums": {
+    "oc": [
+      {
+        "supported": false
+      },
+      {
+        "supported": true
+      },
+      {
+        "supported": true,
+        "status_api": "alerts"
+      }
+    ],
+    "alerts": [
+      {
+        "supported": false
+      },
+      {
+        "supported": true,
+        "allowed_consecutive_sample_counts": [
+          1,
+          4,
+          8,
+          16
+        ]
+      }
+    ],
+    "rates": [
+      [],
+      [
+        10,
+        100,
+        250
+      ]
+    ],
+    "host_ids": [
+      [],
+      [
+        1,
+        2
+      ]
+    ],
+    "filter_modes": [
+      {
+        "id": 0,
+        "name": "instant",
+        "hardware_samples": 1,
+        "software_samples": 1
+      },
+      {
+        "id": 1,
+        "name": "avg8",
+        "hardware_samples": 8,
+        "software_samples": 1
+      },
+      {
+        "id": 2,
+        "name": "avg8_sw16",
+        "hardware_samples": 8,
+        "software_samples": 16
+      },
+      {
+        "id": 3,
+        "name": "avg8_sw32",
+        "hardware_samples": 8,
+        "software_samples": 32
+      },
+      {
+        "id": 4,
+        "name": "avg8_sw64",
+        "hardware_samples": 8,
+        "software_samples": 64
+      }
+    ]
+  }
+}

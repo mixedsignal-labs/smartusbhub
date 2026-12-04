@@ -2,6 +2,10 @@
 
 [简体中文](./CHANGELOG_cn.md)
 
+## [1.4.1] - 2026-12-04
+
+Split the SDK from a single file into multiple modules and added support for firmware on new models.
+
 ## [1.3.1] - 2026-11-12
 
 ### Fixed

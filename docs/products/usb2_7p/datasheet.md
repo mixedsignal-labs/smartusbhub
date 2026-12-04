@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 7CH USB2.0 Technical Specifications
+# SmartUSBHub USB2.0 7-Port Hub Pro Technical Specifications
 
 [简体中文](./datasheet_cn.md)
 
@@ -6,18 +6,18 @@
 
 | Document item | Details |
 | --- | --- |
-| Applicable product | SmartUSBHub Pro 7CH USB2.0 |
-| Order codes | `HBP_USB2_7CH`, `HBP_USB2_7CH_ADV` |
+| Applicable product | SmartUSBHub USB2.0 7-Port Hub Pro |
+| Order codes | `HBP_USB2_7CH`, `HBP_USB2_7CH_ADC` |
 | Document version | v1.0 |
 | Release date | 2026-07-23 |
 
 ## 1 Product Overview
 
-SmartUSBHub Pro 7CH USB2.0 is a seven-port programmable USB 2.0 High-Speed hub. It independently controls VBUS and USB 2.0 D+ / D- on every downstream port for simulated hot-plugging, power cycling, enumeration-order control and fault recovery. The ADV variant also measures VBUS voltage and output current on every channel.
+SmartUSBHub USB2.0 7-Port Hub Pro is a seven-port programmable USB 2.0 High-Speed hub. It independently controls VBUS and USB 2.0 D+ / D- on every downstream port for simulated hot-plugging, power cycling, enumeration-order control and fault recovery. The external high-precision ADC variant also measures VBUS voltage and output current on every channel.
 
 ### 1.1 Model Differences
 
-| Feature | `HBP_USB2_7CH` | `HBP_USB2_7CH_ADV` |
+| Feature | `HBP_USB2_7CH` | `HBP_USB2_7CH_ADC` |
 | --- | --- | --- |
 | Independent VBUS control on seven ports | Yes | Yes |
 | Independent D+ / D- control on seven ports | Yes | Yes |
@@ -32,14 +32,14 @@ SmartUSBHub Pro 7CH USB2.0 is a seven-port programmable USB 2.0 High-Speed hub. 
 - Separate USB-C DATA and CMD interfaces isolate the data path from the control path.
 - USB BC 1.2 CDP support with up to 1.5 A charging current per port; QC, USB PD and other fast-charging protocols are not supported.
 - Approximately 2.1 A overcurrent-protection threshold and per-channel overcurrent-status monitoring.
-- Per-channel voltage/current measurement on the ADV variant.
+- Per-channel voltage/current measurement on the external high-precision ADC variant.
 - Normal mode, interlock mode, default power and data-line states, restoration after power loss and configurable device address.
 
 ## 2 System Architecture
 
 ### 2.1 System Block Diagram
 
-![Figure 2-1 SmartUSBHub Pro 7CH USB2.0 system block diagram](./assets/system_block_diagram.svg)
+![Figure 2-1 SmartUSBHub USB2.0 7-Port Hub Pro system block diagram](./assets/system_block_diagram.svg)
 
 The DATA port carries hub traffic for all seven downstream ports. The CMD port enumerates as a USB CDC serial interface and receives control commands. The external DC input supplies the downstream ports through two 5 V power rails.
 
@@ -90,7 +90,7 @@ The DATA port carries hub traffic for all seven downstream ports. The CMD port e
 | Overcurrent status | Readable per channel |
 | Other fast-charging protocols | QC, USB PD and other fast-charging protocols are not supported |
 
-### 3.4 Voltage and Current Measurement (ADV Variant)
+### 3.4 Voltage and Current Measurement (external high-precision ADC Variant)
 
 | Parameter | Range | Resolution | Accuracy |
 | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ Allow room for cable bend radius, connector access and ventilation; do not desig
 
 | Document | Link |
 | --- | --- |
-| SmartUSBHub Pro 7CH USB2.0 User Manual | [View manual](./user_guide.md) |
+| SmartUSBHub USB2.0 7-Port Hub Pro User Manual | [View manual](./user_guide.md) |
 | SmartUSBHub communication protocol | [View documentation](../../protocol.md) |
 | SmartUSBHub documentation center | [View documentation](../../README.md) |
 | SmartUSBHub Python library guide | [View documentation](../../../README.md) |

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 MixedSignalLab
-# SPDX-License-Identifier: Apache-2.0
+# SPDX-License-Identifier: LicenseRef-MixedSignalLab-SmartUSBHub-SDK
 # Author: zhang <mixedsignallab@outlook.com>
 # Website: https://www.mixedsignallab.com
 # See LICENSE for license terms and NOTICE for attribution.
@@ -32,7 +32,9 @@ def print_report(hub):
     """Print device identity, capabilities and runtime status."""
     print("\n=== Device Info ===")
     print(f"  Product name      : {hub.get_product_name() or 'N/A'}")
-    print(f"  Hardware version  : V1.{hub.get_hardware_version()}")
+    hw = hub.get_hardware_version()
+    hw_text = f"V{hw['hardware_version']}.{hw['revision']}" if hw is not None else "N/A"
+    print(f"  Hardware version  : {hw_text}")
     print(f"  Firmware version  : V1.{hub.get_firmware_version()}")
     print(f"  Device info       : {hub.get_device_info()}")
 

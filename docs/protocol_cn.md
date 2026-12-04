@@ -6,6 +6,8 @@ SmartUSBHub 通过 USB CDC 控制端口与主机通信。本文介绍 SmartUSBHu
 
 [English](./protocol.md) · [下载 PDF](./downloads/protocol-zh.pdf) · [产品文档](./README_cn.md) · [Python SDK](../README_cn.md)
 
+本版由 MixedSignalLab SmartUSBHub SDK 与通信协议许可 1.0 授权，仅可用于 MixedSignalLab 正品 SmartUSBHub 硬件。完整条款见 SDK 分发包中的 `LICENSE` 和 `NOTICE`。
+
 ## 文档导航
 
 - [帧格式](#帧格式)
@@ -102,7 +104,7 @@ V2 帧固定为 7 字节，目前用于电压/电流应答，以及需要两个�
 
 SDK 按 `(CMD, REQUEST_ID)` 匹配应答，忽略不匹配的应答，并注销已超时的请求。同一命令只允许有一个尚未完成的 SDK 请求。分配 ID 时跳过零、正在使用的 ID，以及最近 60 秒内用过的 ID；设备应答不得滞留超过此时间。主动事件不会满足 ACK 等待。`last_protocol_error` 提供最近一次拒绝信息；现有返回布尔值的查询/设置 API 会报告失败，但不会因明确拒绝而触发超时恢复。
 
-不完整接收帧在 SDK 中空闲 250 ms 后失效，在当前 MCU 解析器中空闲 20 ms 后失效。这些是字节间超时，与命令应答超时（包括耗时较长的认证）不同。格式有效但命令未知时返回状态 1；CRC 错误的帧直接丢弃。CDC 会将一帧拆分为端点数据包。
+不完整接收帧在 SDK 中空闲 250 ms 后失效，在当前 MCU 解析器中空闲 20 ms 后失效。这些是字节间超时，与命令应答超时不同。格式有效但命令未知时返回状态 1；CRC 错误的帧直接丢弃。CDC 会将一帧拆分为端点数据包。
 
 ## 指令说明
 
@@ -1323,7 +1325,13 @@ SDK 中的功率以 mW 表示。hardware-monitor 来源返回同一锁存快照�
 
 #### 测量滤波（CMD: 0x29）
 
-USB3 四口固件启动时使用 PAC1944 硬件 8 点平均。`measurement` 详情声明 `default_filter: "avg8"`（不带 PAC 的 BASIC 为 null）。Studio Pro 不提供滤波设置。原有 SDK 0x29 接口保持兼容；临时修改的设置在重启后恢复为 avg8。
+空载荷查询；单字节设置并返回实际档位，FF表示无效/忙/不支持。档位0=瞬时、1=纯PAC硬件8点、2=硬件8＋软件16点、3=硬件8＋软件32点、4=硬件8＋软件64点。新版出厂默认3，设置成功前写入设备Flash，重启恢复上次档位，恢复出厂设置回到3。保存失败返回FF，运行档位保持不变；重复设置同档不重复写Flash。旧固件仅声明0/1，不能发送新增档位。
+
+`measurement`详情的`filters`给出`instant/avg8/avg8_sw16/avg8_sw32/avg8_sw64`，`default_filter`为`avg8_sw32`；摘要保留基本0/1清单以控制报文长度，SDK合并详情后获得完整清单。`software_average`声明location=firmware、mode=rolling、points=[16,32,64]、enabled_when对应三个组合档、warmup=available_samples、applies_to=[voltage,current]；profiles每行是[档位ID,硬件点数,软件点数]。无PAC时software_average为null、filters为空。
+
+普通查询和测量流共用固件平均后的V/I缓存，上位机不重复平均；功率仍为PAC VPOWER。启动/重置先使用已有1～N点，不补零。切档、会话/速率变化、读取失败和长缺口重置窗口。250Sa/s时软件16/32/64窗口约64/128/256ms，软件附加群延时约30/62/126ms；其他速率按实际周期计算。线上仍为整数mV/mA。
+
+批量v2/v3头byte3低4位为通道mask，高4位为完整档位ID（0～4），记录序号/计数/时间指向窗口末次输入。旧SDK只识别0/1，使用组合档须升级SDK及App。两款App按设备能力提供选择，设置后读回；旧固件保留原语义。
 
 #### 系统温度查询（CMD: 0x25）
 
@@ -2338,7 +2346,7 @@ SET 0x2D 请求 `[mask,enabled,value]`，GET 0x2E 请求 `[mask]`。两者均返
 | 获取所有通道的 USB2 数据默认配置 | `0x3A` | `get_default_usb2_dataline_status()` |
 | 获取所有通道的 USB3 数据默认配置 | `0x3B` | `get_default_usb3_dataline_status()` |
 
-`0x2B` 的 device 详情通过 `default_status_mask=true` 声明此能力，SDK 将其缓存为 `device.default_status_mask`。USB2 查询还要求支持 `usb2_data_switch`；USB3 查询要求 `device.default_usb3_data=true`。此布局最多支持 12 个通道，10 个通道占 20 位。
+`0x2B` 的 device 详情通过 `default_status_mask=true` 声明此能力，SDK 将其缓存为 `device.default_status_mask`。五款当前固件均支持批量读取供电状态、默认供电配置和默认 USB2 连接配置。USB3 默认配置查询要求 `device.default_usb3_data=true`。此布局最多支持 12 个通道，10 个通道占 20 位。
 
 请求格式为 `55 5A CMD 00 00 SUM8`，应答布局如下。
 
@@ -2763,7 +2771,7 @@ SET 0x2D 请求 `[mask,enabled,value]`，GET 0x2E 请求 `[mask]`。两者均返
 
 | data[0]        | data[1]       |
 | --- | --- |
-| 版本 [15–8] | 版本 [7–0] |
+| 硬件修订号 revision | 硬件版本 hardware_version |
 | -              | -             |
 
 
@@ -2777,10 +2785,10 @@ SET 0x2D 请求 `[mask,enabled,value]`，GET 0x2E 请求 `[mask]`。两者均返
 **应答**:
 
 ```
-55 5A FE 00 03 01
+55 5A FE 02 03 03
 ```
 
-**硬件版本: 3 / V1.3**
+**硬件版本 3，修订号 2**
 
 #### 查询协议格式（CMD: 0xF2）
 
@@ -2788,143 +2796,59 @@ V1 只读发现命令 0xF2 的 channel 和 data 均为零。支持此 V3 格式�
 
 #### 能力查询（CMD: 0x2B）
 
-`GET_CAPABILITIES` 使用当前 V3 请求：空载荷用于查询摘要，UTF-8 选择器 `measurement` 用于查询通道测量规格。返回不以 NUL 结尾的 UTF-8 JSON。能力声明描述产品/固件已经实现的功能，与传感器是否就绪或本次读取是否成功无关。板载温度和通道测量的支持情况均在此声明。
+五个 MCU 目标共用 V3 二进制协议。发送空载荷查询摘要，发送一个字节的分组编号查询详情。SDK 将设备声明的分组名放在 `protocol.advertised_detail_groups`。
 
-`usb_hub.speed` 是整数，表示数据集线器支持的最高信号速率，单位为 Mbps。USB2 型号声明 `480`，USB3 四口型号（包括 ADV）声明 `5000`。旧固件可能不提供此字段，此时速率未知。SDK `get_capability()` 保留设备声明的原值。
-
-```json
-{
-  "schema": 1,
-  "channels": 4,
-  "usb_hub": {"supported": true, "speed": 5000, "serial": "", "container_id": ""},
-  "power": true,
-  "usb2_data_switch": true,
-  "usb3_data_switch": true,
-  "upstream_host_switch": true,
-  "debug_log": true,
-  "overcurrent": false,
-  "button_control": false,
-  "authentication": false,
-  "current_limit_switch": false,
-  "identify": true,
-  "device_alias": true,
-  "channel_names": true,
-  "auto_restore": true,
-  "interlock": true,
-  "measurement": {
-    "supported": true,
-    "controllable": true,
-    "channel_mask": 15,
-    "voltage": true,
-    "current": true,
-    "power": true,
-    "stream": true,
-    "capture": true,
-    "filters": [
-      "instant",
-      "avg8"
-    ],
-    "sample_rates": [
-      10,
-      100,
-      250
-    ]
-  },
-  "board_temperature": {
-    "supported": true,
-    "controllable": false,
-    "readable": true,
-    "unit": "celsius",
-    "scale": 100
-  },
-  "detail_groups": [
-    "measurement"
-  ]
-}
-```
-
-此示例展示具备测量功能的 USB3 四口设备。`measurement.power=true` 表示设备提供功率读数；硬件监测型产品使用硬件功率，其他测量型产品则根据电压和电流计算功率。具备测量功能的 USB2 型号声明支持电压/电流测量，但不支持板载温度；不具备测量功能的型号声明 measurement.supported=false、channel_mask=0。filters/sample_rates 列表为空表示没有可选择的配置，并不表示没有基本测量功能。当前仍不提供累积量、能量和电荷量；阈值告警通过 alerts 能力声明。
-
-SDK 在建立连接时读取并缓存能力声明。`get_capability()` 返回合并后的 MCU 声明；无法获取时返回 None。SDK 内部通过历史产品适配器处理旧式控制。UI 的轮询与显示依据能力声明决定；STATUS=5 或当前温度状态 2 表示暂时不可用，不应因此移除该功能。只有旧设备采用基于应答的探测。
-
-
-能力判断依据：
-
-- 当前设备：以固件 JSON 声明为准，不用型号或版本知识覆盖声明。
-- 缺失字段保持 supported=None。当前设备查询失败时，capabilities_source="unavailable"。
-- 旧设备：capabilities_source="legacy"，使用独立隔离的历史型号/版本适配器。
-- 未知型号可使用其声明的通用能力，通道数从设备获取。产品目录仅作为显示元数据。
-- 新产品不扩充旧设备能力表。PRODUCT_TYPE_TABLE/get_product_info() 中已弃用的 enable_* 字段仅为旧调用方保留；已连接设备的功能判断使用固件声明及内部旧设备适配器。未知能力的元数据不意味着 SDK 已提供对应的公开控制 API。
-
-公开文档保留简单的 JSON 布尔能力字段，内部控制适配器将其规范化为 {supported, controllable}。测量/温度保留结构化元数据。measurement.stream 用于选择普通 V3 数据流，capture 用于选择批量采集；当前设备不再以固件主版本号的启发式判断限制这些功能。
-
-##### 通道测量规格
-
-SDK 只查询 detail_groups 中已声明的详情组，在建立连接时读取 measurement，并合并到 get_capability()["measurement"]。每条载荷均不超过 1024 字节。详情缺失或查询失败时保持未知，不根据型号表推断，也不改变 supported。未知选择器返回 STATUS=2。板载温度仅保留摘要能力和原有读取格式，没有规格详情选择器。
-
-详情应答示例：
-
-```json
-{
-  "schema": 1,
-  "section": "measurement",
-  "measurement": {
-    "supported": true,
-    "source": "hardware_monitor",
-    "specs": {
-      "voltage": {
-        "unit": "mV",
-        "wire_step": 1,
-        "output_step": 1,
-        "adc_bits": 16,
-        "adc_lsb": [
-          9000,
-          65536
-        ],
-        "nominal_span": [
-          0,
-          9000
-        ],
-        "accuracy": null
-      },
-      "current": {
-        "unit": "mA",
-        "wire_step": 1,
-        "output_step": 1,
-        "adc_bits": 16,
-        "adc_lsb": [
-          5000,
-          65536
-        ],
-        "nominal_span": [
-          0,
-          5000
-        ],
-        "accuracy": null,
-        "zero_below": 0
-      }
-    }
-  }
-}
-```
-
-| 字段 | 含义 |
+| 编号（十六进制） | 详情分组 |
 | --- | --- |
-| source | 当前实现来源：hardware_monitor、multi_channel_monitor 或 internal_adc |
-| unit | 数值单位，当前为 mV 或 mA |
-| wire_step | 协议编码量化步长，当前为 1；不保证能分辨同等大小的实际变化 |
-| output_step | 固定的数值输出步长；多通道测量单元的电压为 8 mV，测量硬件为 1 mV/1 mA；输出不均匀或未知时为 null |
-| adc_bits | 转换器的标称位数，不是系统 ENOB，也不是协议字段位宽 |
-| adc_lsb | 每个原始计数对应的标称换算值，以 [分子, 分母] 表示，单位由 unit 指定 |
-| nominal_span | 标称转换满量程，不是 USB 端口允许的供电/输入范围 |
-| accuracy | 端到端准确度；没有校准/验收证据时为 null |
-| zero_below | 产品的电流归零阈值，单位为 mA；0 表示不额外设置正电流死区 |
+| 01 | measurement |
+| 02 | device |
+| 03 | alerts |
+| 04 | diagnostics |
+| 05 | filtering |
+| 06 | defaults |
+| 07 | options |
 
-测量硬件每个计数对应 9000/65536 mV 和 5000/65536 mA。多通道测量单元的换算步长为 8 mV 和 1 mA，小于 3 mA 的电流归零。内部 12 位 ADC 的标称换算步长为 6050/4095 mV 和 33000/28665 mA。中间整数换算、滤波以及 <=30 mA 的死区使内部 ADC 电流输出步长不均匀（output_step=null）。这些换算值不代表噪声、ENOB 或系统准确度。对于有符号 ADC 格式，不能只凭标称位数解读，应使用 adc_lsb。多通道测量单元的换算值依据 TI 数据手册/驱动；测量硬件和内部 ADC 的换算值依据当前换算代码。
+V1 成功应答以固定的九个字节 `B2 54 B6 C2 18 22 AA 73 02` 开头，随后各用一个字节表示分组编号（摘要为 00）和测量硬件类别。兼容扩展沿用这个标识。SDK 文档结构版本见 `protocol.capability_schema`，设备协议接口版本见 `protocol.version`。
 
-##### 设备与告警详情组
+短字段由编号（1–255）、单字节长度和值组成。编号 256–65535 使用扩展编码，首字节为零，长度包含紧随其后的两字节小端编号和值。整数用小端序，文本用 UTF-8，单帧载荷上限为 1024 字节。分组位图为 4–32 字节，低字节在前，第 *n* 位声明编号 *n* 的分组。
 
-摘要现在会声明 `device` 详情组；对于硬件测量单元，还会声明 `alerts` 详情组。使用相应 UTF-8 选择器查询。`device` 声明电源/数据默认状态配置、地址、重启、恢复出厂设置、进入 Bootloader 以及上行主机选项（1/2，保存到 Flash）。`alerts` 声明 Flash 持久化、MCU 默认规则查询、事件、历史/锁定清除、上电重试、自动清除历史前持续 2000 ms 的健康无告警时段，以及同时关闭电源和 USB2/USB3 数据。阈值上下界均包含在内：OC/UC 为 0–4999 mA，OV/UV 为 0–8999 mV，OP 为 0–44999 mW。MCU 默认规则为：按产品定义电流启用 OCP，连续 1 次采样，仅通知；其他规则禁用，阈值为零，连续 1 次采样，仅通知。这些描述的是能力，不是当前就绪状态或配置。现有摘要字段保持兼容。
+接收端按长度跳过未知字段，只查询认识且设备已声明的分组。遇到新测量硬件类别仍可读取公共分组。缺少可选字段时，该信息保持未知。协议标识不受支持、字段截断或已知字段编码错误时，丢弃对应应答。扩展时分配新编号，已定义字段与模板的单位、类型和语义固定。
+
+| 顶层组 | 内容 |
+| --- | --- |
+| `identity` | 型号、配置位掩码和数据 Hub 标识 |
+| `protocol` | 协议版本、能力格式版本、可查询详情 |
+| `capabilities` | 通道控制、设备管理、测量与保护能力 |
+| `specifications` | 通道数、USB 最高速率、额定电流、上电间隔和测量规格 |
+| `options` | 高精度 ADC、以太网、Wi-Fi 和低电流保持连接选装件 |
+| `factory_defaults` | 出厂滤波和告警规则 |
+| `diagnostics` | 运行时间、复位标志、复位历史及系统运行统计 |
+
+`capabilities.device_management.port_device_info_supported` 声明上位机能否识别并显示各端口连接的 USB 设备描述信息，由 `device` 详情返回。名称、VID/PID、厂商和序列号由上位机从本机 USB 拓扑读取。
+
+可选的 `diagnostics.system_runtime` 对象以整分钟返回 `current_session_min`（本次连续运行）、`total_runtime_min`（累计运行）及 `longest_session_min`（最长连续运行）。统计包含本次运行，突然断电可能丢失上次成功写页之后的时间。同组计数包括累计启动次数 `boot_count`、看门狗复位次数 `watchdog_reset_count`、已记录的参数页写入次数 `params_page_write_count`。检测到 PAC 保护监测器的型号另报 `protection_trip_count`，每个端口从正常进入保护锁定计一次。内部保留秒数，对外向下取整为分钟。
+
+**连接校时**。Python SDK 的 `SmartUSBHub.connect(port)`、构造函数及 TCP 连接共用握手。设备在诊断分包声明布尔字段 `time_valid` 时，SDK 在连接成功前发送一次 V3 `0x3C SET_UTC_TIME`，载荷为 4 字节小端无符号 UTC Unix 秒，成功响应无载荷。需要当前读数时调用 `hub.get_capability(refresh=True)["diagnostics"]`。复位后 `time_valid=false`、`unix_time_s=null`；校时后直到复位前按设备单调时钟走时。
+
+`options` 中每项都有 `installed`：true 已装、false 未装、null 未声明。高精度 ADC 的 `adc_bits` 为外部转换器的标称位数（整数），未装或未探测到时为 null。以太网和 Wi-Fi 的 `info` 在设备没有可报告的信息时为 null。以太网 AT 模块报告模块型号、缓存的固件版本和 MAC、目标 IPv4 配置、TCP 服务端口以及配置读回状态。Wi-Fi 提供方可报告 module、firmware_version、mac_address、ssid 和 ipv4_address。低电流保持连接选件以 `nominal_current_levels_ma` 列出装配档位，例如固定约 100 mA 为 `[100]`，明确未装为 `[]`，无法确认时为 null。
+
+`capabilities.channel_control.usb2_data_default_connection_configurable` 表示是否支持读取和写入各端口 USB2 数据线的默认连接设置（0x0E 和 0x0D）。当前连接状态的控制能力由 `usb2_data_connection_switchable` 声明。HBL_USB2_2CH 支持两路 USB2 数据线独立通断、状态读取和上电默认连接设置。 HBL_USB2_2CH 无硬件选装件，四项 `installed` 均为 false。
+
+`system_temperature.supported` 表示支持通过板载传感器读取系统温度。测量详情中的 `power_source` 取 `hardware_monitor`（PAC 的 VPOWER）、`voltage_times_current`（电压乘电流）或 null。告警类型和出厂规则统一使用 overcurrent、undercurrent、overvoltage、undervoltage、overpower。以太网模块信息中的 `web_config_url` 为完整配置网页地址。
+
+能力字段按用途命名。例如 `port_power_switchable` 表示可以即时开关端口供电，`default_power_state_configurable` 表示可以设置默认供电状态。五款固件都支持批量读取端口状态。USB2 与 USB3 使用对应的 `*_data_connection_switchable` 和 `*_data_default_connection_configurable`。这些布尔值描述设备提供的操作，当前设置和状态通过各自的查询命令读取。
+
+所有型号公布 `device`、`measurement`、`diagnostics`、`options`。设备按实际检测结果追加 `filtering`、`alerts`、`defaults`。详情应答包含 `section` 和对应顶层组的部分字段。按对象键递归合并到摘要，数组作为完整值保留，并移除分包标签 `section`。某个详情读取失败时保留已取得字段，缺失值保持未知。已声明的 `false` 表示明确不支持。
+
+SDK 的 `hub.get_capability()` 返回七组合并文档中的公开字段。例如从 `doc["specifications"]["channel_count"]` 读通道数，从 `doc["capabilities"]["measurement"]["sample_rates_sps"]` 读支持的采样档。设备实时读数和当前配置仍由各自的查询命令获得。
+
+规格书规定的逐口电压、电流测量范围分别取自 `specifications.measurement.voltage.specified_range`（mV）和 `specifications.measurement.current.specified_range`（mA）。每个范围包含 `min`、`max`。字段缺失表示设备未声明该范围。`nominal_range` 表示 ADC 理论换算满量程。
+
+`identity.firmware_build` 存在时，表示编译器写入当前运行的 App 镜像头的日期和时间，例如 `Nov  4 2026 12:34:56`。该值使用编译时所在时区，字段不包含时区偏移。旧版固件可能省略此字段。
+
+可选字段 `identity.bootloader_version` 以字符串上报已安装的 Bootloader 版本，例如 `3.0`。仅在配套 Bootloader 要求当前 App 镜像头与实际 Bootloader 版本精确一致时上报。字段缺失表示无法确认已安装版本。
+
+装配标志位于 `identity.subtype_mask`，bit 0 表示外置 ADC，bit 1 表示以太网。内部 ADC 的 bit 0 为零。缺少掩码时装配未知。`specifications.measurement` 按设备声明提供协议单位、输出步进和转换器名义分辨率，实时值通过测量命令获取。
 
 #### 序列号的变长应答（CMD: 0xF9）
 
@@ -2950,25 +2874,21 @@ SDK 只查询 detail_groups 中已声明的详情组，在建立连接时读取 
 
 #### 数据集线器身份绑定
 
-USB3 四口固件在 GET_CAPABILITIES 根应答中包含 `usb_hub: {"supported": true, "serial": "..."}`。这是 USB 集线器控制器的 USB 序列号字符串，不是 MCU 序列号，也不是原始芯片 UUID。空字符串表示不可用。SDK `get_capability()` 保留此分组。固件还提供 `usb_hub.container_id`：将 UUID 寄存器中的 16 字节按寄存器顺序编码为 32 个小写十六进制字符。将其与操作系统 USB BOS Container ID 比对（忽略连字符、大括号和大小写），即可关联 USB2/USB3 对应分支。SuperSpeed 分支可能没有序列号字符串。如果两侧都有 Container ID 但不一致，绝不能退回到仅按相同序列号匹配；只有 Container ID 不可用时，才可将序列号匹配作为兼容回退。不得根据枚举顺序或已连接控制设备数量猜测 USB3 关联关系。
+USB3 四口固件在格式 2 摘要中用 `identity.usb_hub.serial` 上报 Hub 序列号。这是 USB 集线器控制器的 USB 序列号字符串，不是 MCU 序列号，也不是原始芯片 UUID。空字符串表示不可用。SDK `get_capability()` 保留此分组。固件还提供 `identity.usb_hub.container_id`：将 UUID 寄存器中的 16 字节按寄存器顺序编码为 32 个小写十六进制字符。将其与操作系统 USB BOS Container ID 比对（忽略连字符、大括号和大小写），即可关联 USB2/USB3 对应分支。SuperSpeed 分支可能没有序列号字符串。如果两侧都有 Container ID 但不一致，绝不能退回到仅按相同序列号匹配；只有 Container ID 不可用时，才可将序列号匹配作为兼容回退。不得根据枚举顺序或已连接控制设备数量猜测 USB3 关联关系。
 
 #### USB3 四口型号识别
 
-HBP_USB3_4CH 和 HBP_USB3_4CH_ADV 共用产品、DFU 和证书家族 ID 0x04。GET_CAPABILITIES 摘要中的 `model` 标识启动时检测到的型号变体。测量与保护能力声明依据检测结果确定；后续测量硬件故障不会将 ADV 降级为其他型号。不提供 `model` 的固件沿用产品目录中的历史名称。
+HBP_USB3_4CH、HBP_USB3_4CH_ADC、HBP_USB3_4CH_ETH 和 HBP_USB3_4CH_ADC_ETH 共用产品、DFU 和证书家族 ID 0x04，subtype 掩码分别为 0x00、0x01、0x02 和 0x03。这些名称表示配置组合，可供配置以产品规格和订单为准。GET_CAPABILITIES 格式 2 摘要中的 `identity.model` 标识启动时检测到的型号变体。测量与保护能力声明依据检测结果确定；后续测量硬件故障不会将外部高精度 ADC 版降级为其他型号。不提供 `model` 的固件沿用产品目录中的历史名称。
 
-ADV 声明 `overcurrent: {"supported":true,"status_api":"alerts"}`。SDK 通过测量硬件的告警状态读取 OC active/history 位。使用 clear_alert_latch 清除历史，使用 reset_protection_trip 单独解除保护锁定。测量硬件设备拒绝旧 clear_channel_oc_latch API；不具备测量硬件的 BASIC 返回 false。
+外部高精度 ADC 在 `capabilities` 中声明 `overcurrent: {"supported":true,"status_api":"alerts"}`。SDK 通过测量硬件的告警状态读取 OC active/history 位。使用 clear_alert_latch 清除历史，使用 reset_protection_trip 单独解除保护锁定。测量硬件设备拒绝旧 clear_channel_oc_latch API；不具备测量硬件的 BASIC 返回 false。
 
 #### 复位诊断与上电时间
 
-`0x2B GET_CAPABILITIES` 的 `device` 详情包含只读 `diagnostics`：`reset_flags` 在启动时、清除硬件黏滞标志前，采集一次 RCC RSTSCKR 的第 31:25 位；重复查询不会清除所保存的值。`uptime_ms` 是 uint32 毫秒计数器，约 49.7 天后回绕。各位掩码为：OPA `0x02000000`、引脚复位 `0x04000000`、POR/PDR `0x08000000`、软件复位 `0x10000000`、独立看门狗 `0x20000000`、窗口看门狗 `0x40000000`、低功耗 `0x80000000`。多个标志可以同时置位。仅凭 POR/PDR 不能确定电压波形或故障位置。通过 `hub.get_capability(refresh=True)["device"].get("diagnostics")` 读取；旧固件缺少此字段表示不可用，不表示零。SDK 连接日志包含十六进制标志；Studio Pro 的能力 JSON（普通和开发者模式）及产测工具无需新增命令，即可查看同一份只读详情。
+`0x2B GET_CAPABILITIES` 的 `diagnostics` 选择器返回只读诊断组：`reset_flags` 在启动时、清除硬件黏滞标志前，采集一次 RCC RSTSCKR 的第 31:25 位；重复查询不会清除所保存的值。`uptime_ms` 是 uint32 毫秒计数器，约 49.7 天后回绕。各位掩码为：OPA `0x02000000`、引脚复位 `0x04000000`、POR/PDR `0x08000000`、软件复位 `0x10000000`、独立看门狗 `0x20000000`、窗口看门狗 `0x40000000`、低功耗 `0x80000000`。多个标志可以同时置位。仅凭 POR/PDR 不能确定电压波形或故障位置。通过 `hub.get_capability(refresh=True)["diagnostics"]` 读取；旧固件缺少此字段表示不可用，不表示零。SDK 连接日志包含十六进制标志；Studio Pro 的能力 JSON（普通和开发者模式）及产测工具无需新增命令，即可查看同一份只读详情。
 
 #### 开发日志（CMD: 0x24 / 0x26）
 
 对于 HBP_USB3_4CH，V3 `0x26` 载荷 `[1]` 用于订阅 MCU 日志流，`[0]` 用于取消订阅。应答回显订阅状态；请求不支持或无效时返回 FF。开发者模式在每次连接时订阅一次，退出时取消订阅。有日志时，MCU 主动推送 `0x24` UTF-8 帧（最多 240 字节，置位 STREAM 标志）；不发送空心跳帧，也不用于完成 ACK 等待。协议任务每 20 ms 最多发送一帧日志。缓冲区溢出时丢弃最早的字节；USB 取消枚举时关闭日志流。 普通启动不订阅日志。
-
-#### 认证适用范围
-
-除 HBL_USB2_4CH 外，其他固件不包含真品认证命令分发和校验。命令 0xD0/0xD1/0xD2 返回通用 UNSUPPORTED_COMMAND，authentication=false。HBL 认证保持不变。DFU 的 CRC/HMAC 镜像校验相互独立，继续保留。
 
 ### 附：帧校验与构造
 
@@ -3020,7 +2940,7 @@ V3 用于传输变长数据。主机请求使用 `FLAGS=0x04`；设备主动发�
 
 | CMD | 方向 | 请求载荷 | 应答或通知载荷 |
 | --- | --- | --- | --- |
-| `0x2B` | 主机 ↔ 设备 | 空载荷：摘要；measurement：通道测量规格 | UTF-8 JSON 能力声明或规格 |
+| `0x2B` | 主机 ↔ 设备 | 空载荷查询摘要，单字节编号查询详情 | 二进制能力声明及带编号的字段 |
 | `0x1A` | 主机 ↔ 设备 | `[channel_mask, request_flags]` | `[channel_mask, fresh_mask, valid_mask, sample_period_ms, sample_tick_u32_le, measurements...]` |
 | `0x1E` | 主机 ↔ 设备 | `[channel_1_based, name_utf8...]` | `[channel_1_based, stored_name_utf8...]` |
 | `0x1F` | 主机 ↔ 设备 | `[channel_1_based]` | `[channel_1_based, stored_name_utf8...]` |
@@ -3113,7 +3033,7 @@ print(frame.hex(" ").upper())
 
 `系统温度`：设备板载温度采样，单位 0.01℃。
 
-`能力摘要`：0x2B 返回的 JSON，声明设备已开放的功能。
+`能力摘要`：解码 0x2B 后得到的声明，声明设备已开放的功能。
 
 `详情分组`：`detail_groups` 列出的分组，按分组名可查询更详细的规格。
 
@@ -3151,4 +3071,4 @@ print(frame.hex(" ").upper())
 
 `SDK`：软件开发套件，本文指 smartusbhub Python 库。
 
-`JSON / UTF-8 / NUL`：能力响应为 UTF-8 编码的 JSON 文本，不带结尾 NUL。
+`能力协议标识` 用于识别 0x2B 的二进制 V1 契约。

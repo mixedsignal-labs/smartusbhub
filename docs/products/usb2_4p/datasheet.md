@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 4CH USB2.0 Technical Specifications
+# SmartUSBHub USB2.0 4-Port Hub Pro Technical Specifications
 
 [简体中文](./datasheet_cn.md)
 
@@ -6,14 +6,14 @@
 
 | Document item | Details |
 | --- | --- |
-| Applicable product | SmartUSBHub Pro 4CH USB2.0 |
+| Applicable product | SmartUSBHub USB2.0 4-Port Hub Pro |
 | Order codes | `HBP_USB2_4CH`, `HBP_USB2_4CH_PSU` |
 | Document version | v1.0 |
 | Release date | 2026-07-23 |
 
 ## 1 Product Overview
 
-SmartUSBHub Pro 4CH USB2.0 is a four-port programmable USB 2.0 High-Speed hub. It independently controls VBUS and USB 2.0 D+ / D- on every downstream port and measures each channel's VBUS voltage and output current. It is designed for R&D debugging, automated testing, production validation and remote USB device management.
+SmartUSBHub USB2.0 4-Port Hub Pro is a four-port programmable USB 2.0 High-Speed hub. It independently controls VBUS and USB 2.0 D+ / D- on every downstream port and measures each channel's VBUS voltage and output current. It is designed for R&D debugging, automated testing, production validation and remote USB device management.
 
 ### 1.1 Model Differences
 
@@ -36,7 +36,7 @@ SmartUSBHub Pro 4CH USB2.0 is a four-port programmable USB 2.0 High-Speed hub. I
 
 ### 2.1 System Block Diagram
 
-![Figure 2-1 SmartUSBHub Pro 4CH USB2.0 system block diagram](./assets/system_block_diagram.svg)
+![Figure 2-1 SmartUSBHub USB2.0 4-Port Hub Pro system block diagram](./assets/system_block_diagram.svg)
 
 The DATA port carries USB traffic between downstream devices and the host. The CMD port enumerates as a USB CDC serial interface and receives control commands. DATA, CMD and AUX POWER can all feed the internal 5 V rail.
 
@@ -151,7 +151,7 @@ If four devices each draw the USB BC 1.2 CDP maximum of 1.5 A, the theoretical l
 
 | Document | Link |
 | --- | --- |
-| SmartUSBHub Pro 4CH USB2.0 User Manual | [View manual](./user_guide.md) |
+| SmartUSBHub USB2.0 4-Port Hub Pro User Manual | [View manual](./user_guide.md) |
 | SmartUSBHub communication protocol | [View documentation](../../protocol.md) |
 | SmartUSBHub documentation center | [View documentation](../../README.md) |
 | SmartUSBHub Python library guide | [View documentation](../../../README.md) |

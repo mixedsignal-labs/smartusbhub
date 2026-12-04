@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 4CH USB2.0
+# SmartUSBHub USB2.0 4-Port Hub Pro
 
 [Download PDF](./downloads/user-guide-en.pdf)
 
@@ -15,7 +15,9 @@ Before first use, read Chapters 2, 3, 5 and 6 in order. If a fault occurs, stop 
 
 ### 1.1 Purpose and scope
 
-This manual applies to SmartUSBHub Pro 4CH USB2.0. HBP_USB2_4CH and HBP_USB2_4CH_PSU provide the same functions; the PSU version includes a 5 V / 2 A power adapter.
+This manual applies to SmartUSBHub USB2.0 4-Port Hub Pro. HBP_USB2_4CH and HBP_USB2_4CH_PSU provide the same functions; the PSU version includes a 5 V / 2 A power adapter.
+
+Configuration suffixes: _ADC denotes an external high-precision ADC, _ETH denotes Ethernet, and _ADC_ETH denotes both. Availability depends on the product specification and order. Internal MCU ADC does not use the _ADC suffix. The SDK exposes the declared configuration through get_product_subtype(); an undeclared value is unknown.
 
 
 ### 1.2 Intended readers
@@ -187,8 +189,8 @@ Figure 3-2 System block diagram
 
 | Order code | Product | Power adapter |
 | --- | --- | --- |
-| HBP_USB2_4CH | SmartUSBHub Pro 4CH USB2.0 | Not included |
-| HBP_USB2_4CH_PSU | SmartUSBHub Pro 4CH USB2.0 | 5 V / 2 A |
+| HBP_USB2_4CH | SmartUSBHub USB2.0 4-Port Hub Pro | Not included |
+| HBP_USB2_4CH_PSU | SmartUSBHub USB2.0 4-Port Hub Pro | 5 V / 2 A |
 
 Ordering: [Official Taobao product page](https://item.taobao.com/item.htm?id=687666588208)
 

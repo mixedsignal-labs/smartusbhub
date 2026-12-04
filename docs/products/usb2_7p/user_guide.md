@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 7CH USB2.0
+# SmartUSBHub USB2.0 7-Port Hub Pro
 
 [Download PDF](./downloads/user-guide-en.pdf)
 
@@ -15,7 +15,9 @@ Before first use, read Chapters 2, 3, 5 and 6 in order. If a fault occurs, stop 
 
 ### 1.1 Purpose and scope
 
-This manual applies to the standard HBP_USB2_7CH and the measurement-enabled HBP_USB2_7CH_ADV. Except for voltage and current measurement, both variants have the same port-control, connection and safety requirements.
+This manual applies to the standard HBP_USB2_7CH and the external high-precision ADC HBP_USB2_7CH_ADC. Except for voltage and current measurement, both variants have the same port-control, connection and safety requirements.
+
+Configuration suffixes: _ADC denotes an external high-precision ADC, _ETH denotes Ethernet, and _ADC_ETH denotes both. Availability depends on the product specification and order. Internal MCU ADC does not use the _ADC suffix. The SDK exposes the declared configuration through get_product_subtype(); an undeclared value is unknown.
 
 
 ### 1.2 Intended readers
@@ -63,7 +65,7 @@ The state expected after an operation, confirming that it succeeded.
 ### 1.4 Variant comparison
 
 
-| Feature | HBP_USB2_7CH | HBP_USB2_7CH_ADV |
+| Feature | HBP_USB2_7CH | HBP_USB2_7CH_ADC |
 | --- | --- | --- |
 | Independent VBUS control on seven ports | Supported | Supported |
 | Independent D+ / D− control on seven ports | Supported | Supported |
@@ -77,7 +79,7 @@ The state expected after an operation, confirming that it succeeded.
 
 ### 2.1 Intended use
 
-This product is intended for indoor USB 2.0 device management and automated testing. USB CDC commands independently control VBUS and D+ / D− on seven downstream ports. The ADV model also measures per-port voltage and current.
+This product is intended for indoor USB 2.0 device management and automated testing. USB CDC commands independently control VBUS and D+ / D− on seven downstream ports. The external high-precision ADC model also measures per-port voltage and current.
 
 
 ### 2.2 Prohibited and unsafe use
@@ -139,9 +141,9 @@ SmartUSBHub turns manual USB unplug/replug operations into scriptable actions fo
 ### 3.2 System block diagram
 
 
-![Figure 3-1 SmartUSBHub Pro 7CH USB2.0 system block diagram](assets/manual-en-01.png)
+![Figure 3-1 SmartUSBHub USB2.0 7-Port Hub Pro system block diagram](assets/manual-en-01.png)
 
-Figure 3-1 SmartUSBHub Pro 7CH USB2.0 system block diagram
+Figure 3-1 SmartUSBHub USB2.0 7-Port Hub Pro system block diagram
 
 DATA carries hub traffic for all seven ports. CMD enumerates as a USB CDC serial port and receives control commands. The external DC input feeds two regulated 5 V rails for the downstream ports.
 
@@ -177,7 +179,7 @@ The product has a status LED and seven channel LEDs. It has no physical channel 
 
 ### 4.1 Package inspection
 
-- SmartUSBHub Pro 7CH USB2.0 unit
+- SmartUSBHub USB2.0 7-Port Hub Pro unit
 
 - Power adapter and cables included with the order, if applicable
 
@@ -241,10 +243,10 @@ USB bus power from DATA/CMD is intended only for low-power or debugging use and 
 Expected result: Start Control Pannel or Studio Pro.
 
 2. Select the device  
-Expected result: Select the serial port for SmartUSBHub Pro 7CH USB2.0.
+Expected result: Select the serial port for SmartUSBHub USB2.0 7-Port Hub Pro.
 
 3. Read device state  
-Expected result: Read VBUS, data and overcurrent status for CH1–CH7. The ADV model should also show voltage and current.
+Expected result: Read VBUS, data and overcurrent status for CH1–CH7. The external high-precision ADC model should also show voltage and current.
 
 
 :::{admonition} EXPECTED RESULT: Connection established
@@ -279,7 +281,7 @@ Expected result: Switch off VBUS when the device no longer needs power.
 Disable a channel immediately when overcurrent is reported. Check for a short circuit, overload, damaged cable or excessive inrush current. Retry only after correcting the cause and allowing the protection device to recover.
 
 
-### 7.4 ADV measurements
+### 7.4 external high-precision ADC measurements
 
 Voltage and current readings are intended for operational monitoring and automated pass/fail decisions; they do not replace calibrated laboratory instruments. Enable high-rate streaming only when required.
 
@@ -289,7 +291,7 @@ Voltage and current readings are intended for operational monitoring and automat
 
 ### 8.1 Control Pannel and Studio Pro
 
-Control Pannel provides lightweight channel switching and status display. Studio Pro is intended for multi-device management, measurement plots and complex tests. The interface adapts to seven channels; ADV-only measurements are hidden for the standard model.
+Control Pannel provides lightweight channel switching and status display. Studio Pro is intended for multi-device management, measurement plots and complex tests. The interface adapts to seven channels; external high-precision ADC-only measurements are hidden for the standard model.
 
 
 ![Figure 8-1 Control Pannel seven-channel control view](assets/manual-en-04.png)
@@ -303,7 +305,7 @@ Control Pannel displays CH1–CH7 on one control page and switches each channel 
 
 Figure 8-2 Studio Pro seven-channel home page
 
-With a seven-channel device connected, the Studio Pro home page displays controls and status for CH1–CH7. The ADV model also shows voltage, current and power; measurement data is hidden for the standard model.
+With a seven-channel device connected, the Studio Pro home page displays controls and status for CH1–CH7. The external high-precision ADC model also shows voltage, current and power; measurement data is hidden for the standard model.
 
 
 ### 8.2 Python API
@@ -417,8 +419,8 @@ Do not disconnect CMD or power and do not allow the host to sleep. Incorrect fir
 | Per-port charging | BC 1.2 CDP, up to 1.5 A depending on host, device and supply |
 | Per-port protection threshold | Approximately 2.1 A |
 | Maximum total output current | 10 A; full loading can trip protection and restart the system |
-| ADV voltage measurement | 0–5.5 V range; 8 mV resolution |
-| ADV current measurement | 0–2.7 A range; 1 mA resolution |
+| external high-precision ADC voltage measurement | 0–5.5 V range; 8 mV resolution |
+| external high-precision ADC current measurement | 0–2.7 A range; 1 mA resolution |
 | USB data rates | High-Speed 480 Mbps; Full-Speed 12 Mbps; Low-Speed 1.5 Mbps |
 | Dimensions | 84 × 56.8 × 28 mm |
 | Weight | Approximately 142 g |
@@ -500,5 +502,5 @@ Flash patterns may change between firmware releases. For diagnosis, use the soft
 | VBUS | USB bus power. |
 | D+ / D− | USB 2.0 differential data lines. |
 | USB CDC | USB device class normally recognized as a virtual serial port without a dedicated driver. |
-| ADV | Enhanced model with per-port voltage and current measurement. |
+| external high-precision ADC | Enhanced model with per-port voltage and current measurement. |
 | Overcurrent status | Fault indication reported when port current exceeds the protection condition. |

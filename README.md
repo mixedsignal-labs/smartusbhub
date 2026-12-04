@@ -2,11 +2,11 @@
 
 [简体中文](./README_cn.md)
 
-**Documentation map**: [Quick Start](#quick-start) · [Communication Protocol](./docs/protocol.md) · [Product Documentation](./docs/README.md) · [Examples Guide](./examples/README.md)
+**Documentation map**: [Quick Start](#quick-start) · [Communication Protocol](./docs/protocol.md) · [Product Documentation](./docs/README.md) · [Examples Guide](./examples/README.md) · [SDK License](#sdk-license)
 
-**Documentation version**: v1.3.1 · Last updated: November 12, 2026
+**Documentation version**: v1.4.1 · Last updated: December 4, 2026
 
-SDK 1.3.1 fixes compatibility with older V3 measurement data and streaming-control acknowledgements. Public APIs and the protocol API version are unchanged; see the [changelog](./CHANGELOG.md) for details.
+SDK 1.4.1 adds TCP connections for Ethernet-capable hubs and supports filter settings declared by the device. Firmware upgrade reminders are disabled. This release uses the new SDK and communication protocol license described below. See the [changelog](./CHANGELOG.md).
 
 This documentation applies to SmartUSBHub models supported by the SDK. Before use, confirm your device model and select the corresponding product documentation.
 
@@ -20,9 +20,9 @@ SmartUSBHub models differ in port count, power capability, measurement capabilit
 
 | Product                     | Model / Order Code                 | Channels | USB Spec            | Datasheet                                             | User Guide                                             |
 | --------------------------- | ---------------------------------- | -------: | ------------------- | ----------------------------------------------------- | ------------------------------------------------------ |
-| SmartUSBHub Pro 4CH USB2.0 | `HBP_USB2_4CH`, `HBP_USB2_4CH_PSU` |        4 | USB 2.0 High-Speed  | [Datasheet](./docs/products/usb2_4p/datasheet.md)     | [User Guide](./docs/products/usb2_4p/user_guide.md)     |
-| SmartUSBHub Pro 7CH USB2.0 | `HBP_USB2_7CH`, `HBP_USB2_7CH_ADV` |        7 | USB 2.0 High-Speed  | [Datasheet](./docs/products/usb2_7p/datasheet.md)     | [User Guide](./docs/products/usb2_7p/user_guide.md)     |
-| SmartUSBHub Pro 4CH USB3.0 | `HBP_USB3_4CH_ADV`                 |        4 | USB 3.0 SuperSpeed  | —                                                     | —                                                       |
+| SmartUSBHub USB2.0 4-Port Hub Pro | `HBP_USB2_4CH`, `HBP_USB2_4CH_PSU` |        4 | USB 2.0 High-Speed  | [Datasheet](./docs/products/usb2_4p/datasheet.md)     | [User Guide](./docs/products/usb2_4p/user_guide.md)     |
+| SmartUSBHub USB2.0 7-Port Hub Pro | `HBP_USB2_7CH`, `HBP_USB2_7CH_ADC` |        7 | USB 2.0 High-Speed  | [Datasheet](./docs/products/usb2_7p/datasheet.md)     | [User Guide](./docs/products/usb2_7p/user_guide.md)     |
+| SmartUSBHub USB3.0 4-Port Hub Pro | `HBP_USB3_4CH_ADC`                 |        4 | USB 3.0 SuperSpeed  | —                                                     | —                                                       |
 
 For other supported order codes, refer to the model-specific documentation shipped with the device.
 
@@ -76,8 +76,28 @@ The repository layout is:
 ├── docs                  # Product guides and communication protocol
 ├── examples              # Example scripts
 ├── requirements.txt      # SDK core dependencies
-└── smartusbhub.py        # Library source
+└── smartusbhub/          # Python package
 ```
+
+If you vendor the source, copy the entire `smartusbhub/` directory. Both a vendored copy and a pip installation expose `from smartusbhub import SmartUSBHub` through [\_\_init\_\_.py](smartusbhub/__init__.py).
+
+### Find an API and its source file
+
+| Task | Example call | Source file |
+| --- | --- | --- |
+| Connect or disconnect a device | `SmartUSBHub.connect(port)` | [hub_connection.py](smartusbhub/hub_connection.py) |
+| Switch port power or USB data | `hub.set_channel_power(1, state=1)` | [port_control.py](smartusbhub/port_control.py) |
+| Enable BC1.2 charging on selected ports | `hub.set_channel_bc12_charging(1, 2, enabled=True)` | [port_control.py](smartusbhub/port_control.py) |
+| Read port voltage (mV), current (mA) or power (mW) | `hub.get_channel_current(1)` | [port_measurements.py](smartusbhub/port_measurements.py) |
+| Read protection trips and configure alerts | `hub.get_alert_status()` | [protection_and_alerts.py](smartusbhub/protection_and_alerts.py) |
+| Set the port state to apply at power-on | `hub.set_default_power_status(1, enable=True, status=1)` | [startup_settings.py](smartusbhub/startup_settings.py) |
+| Set the device address, identify or reset the hub | `hub.identify_device()` | [device_control.py](smartusbhub/device_control.py) |
+| Read the model, firmware version and serial number | `hub.get_product_name()`, `hub.get_firmware_version_string()`, `hub.get_serial_no()` | [device_identity.py](smartusbhub/device_identity.py) |
+| Query the features advertised by the connected device | `hub.get_capability()` | [device_capabilities.py](smartusbhub/device_capabilities.py) |
+
+For protocol changes, see [_device_protocol.py](smartusbhub/_device_protocol.py) for command IDs and frame formats, and [_capability_decoder.py](smartusbhub/_capability_decoder.py) for decoding the capability payloads. The legacy model fallback table lives in [_product_catalog.py](smartusbhub/_product_catalog.py) and the SDK exceptions in [errors.py](smartusbhub/errors.py). The command lock is defined in [_command_lock.py](smartusbhub/_command_lock.py).
+
+The decoder reads [capabilities-v1.json](smartusbhub/capabilities-v1.json) once when its module loads. This table is copied from the firmware's capability definitions and installed with the SDK.
 
 ### Running the examples
 
@@ -100,8 +120,6 @@ python examples/power_measurement_oneshot.py
 
 Import the `smartusbhub` library to integrate it into your project.
 
-The SDK is licensed under Apache-2.0. When integrating or redistributing, follow Article 4 of Apache-2.0 and retain the license, copyright notices, and attribution notices in `NOTICE` in a readable form.
-
 1. Import the `smartusbhub` library into your project:
    ```python
    from smartusbhub import SmartUSBHub
@@ -117,6 +135,23 @@ The SDK is licensed under Apache-2.0. When integrating or redistributing, follow
    ```python
    hub = SmartUSBHub("/dev/cu.usbmodem132301")
    ```
+
+## Migrating from 1.3.1
+
+- Use `get_device_info()` for device information and `get_capability(refresh=False)` for capabilities. The former `get_capabilities()` has been removed. These methods return dictionaries with different fields from the former interfaces.
+- The public SDK 1.4.1 removes `get_identity()`, `authenticate_device()`, `discard_measurement_backlog()`, and `measurement_stream_counter()`. To read cached measurements, call `get_cached_measurements(*channels)`.
+- `FirmwareUpdateRecommendedWarning` remains importable for compatibility. Connecting and reading device information no longer emit firmware upgrade reminders.
+- `decode_usb3_capture_batch(payload)` remains an alias of `decode_measurement_capture_batch(payload)`. The former USB2.0 data-line methods, `get_latest_measurements()`, `scan_and_connect_by_address()`, and `register_disconnect_callback()` remain callable and emit `LegacyAPIWarning`.
+
+## SDK License
+
+New releases use the MixedSignalLab SmartUSBHub SDK and Communication Protocol License 1.0. It covers SDKs and communication protocol materials distributed under the license, including SDK implementations in other languages. The SDK can run on a host computer or server. The licensed SDK and protocol materials, including modified versions, may only be used to develop for or support genuine MixedSignalLab SmartUSBHub hardware.
+
+You may integrate the SDK into your own commercial application without a license fee and charge for the application. You may publish the SDK source and protocol materials and redistribute them free of charge, on their own or with your application. You may not sell, rent, or charge a separate fee for the licensed materials themselves.
+
+When redistributing the licensed materials, include the license, retain applicable copyright and attribution notices, and identify any modifications. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+The licensor is **混合电子科技**, operating under the MixedSignalLab brand. Contact: legal@mixedsignallab.com.
 
 ## **API Reference**
 
@@ -276,7 +311,7 @@ status = hub.get_channel_usb2_dataline_status(1, 2)
 
 #### `set_channel_usb3_dataline(*channels, state)`
 
-> **Note**: This API applies only to models that declare the USB3.0 data switch capability (e.g. `HBP_USB3_4CH_ADV`). Unsupported devices raise `FeatureNotSupportedError`.
+> **Note**: This API applies only to models that declare the USB3.0 data switch capability (e.g. `HBP_USB3_4CH_ADC`). Unsupported devices raise `FeatureNotSupportedError`.
 
 **Description**: Sets the USB 3.0 data switch state of the specified channels.
 
@@ -471,6 +506,8 @@ latest = hub.get_cached_measurements(*hub.get_channels())
 
 **Related**: `supported_sample_rates()` returns the tuple of sample rates declared by the device; `supports_measurement_capture()` reports whether the device supports batch capture.
 
+Use `smartusbhub.decode_measurement_capture_batch(payload)` to decode a raw measurement capture batch.
+
 **Example**:
 
 ```python
@@ -492,7 +529,7 @@ if 100 in rates:
 
 #### `get_channel_oc_status()`
 
-> **Note**: Both HBP_USB2_7CH and HBP_USB2_7CH_ADV support per-port overcurrent status. Availability on other models depends on hardware and firmware.
+> **Note**: Both HBP_USB2_7CH and HBP_USB2_7CH_ADC support per-port overcurrent status. Availability on other models depends on hardware and firmware.
 
 **Description**: Queries the real-time and latched overcurrent state of every channel.
 
@@ -520,7 +557,7 @@ hub.clear_channel_oc_latch(1, 2)
 hub.clear_channel_oc_latch()
 ```
 
-> **Note**: This group of APIs applies only to models that declare the `alerts` capability (e.g. `HBP_USB3_4CH_ADV`). Unsupported devices raise `FeatureNotSupportedError`.
+> **Note**: This group of APIs applies only to models that declare the `alerts` capability (e.g. `HBP_USB3_4CH_ADC`). Unsupported devices raise `FeatureNotSupportedError`.
 
 Threshold rules support five kinds — `overcurrent`, `undercurrent`, `overvoltage`, `undervoltage`, and `overpower` — with thresholds in mA, mA, mV, mV, and mW respectively. Comparator thresholds are quantized according to the device declaration; layout and limits are documented in the [communication protocol](./docs/protocol.md).
 
@@ -676,7 +713,7 @@ Returns:
 
 #### `set_default_usb3_dataline_status(*channels, enable, status=None)`
 
-> **Note**: This API applies only to models that declare the `device.default_usb3_data` capability (e.g. `HBP_USB3_4CH_ADV`). Unsupported devices raise `FeatureNotSupportedError`.
+> **Note**: This API applies only to models that declare the `device.default_usb3_data` capability (e.g. `HBP_USB3_4CH_ADC`). Unsupported devices raise `FeatureNotSupportedError`.
 
 **Description**: Sets the power-on default state of the USB3.0 data lines for the specified channels and saves it to the device. A successful save does not change the current data connection immediately; it takes effect when the device restores state at power-up.
 
@@ -699,7 +736,7 @@ hub.set_default_usb3_dataline_status(1, 2, enable=1, status=0)
 
 #### `get_default_usb3_dataline_status(*channels)`
 
-> **Note**: This API applies only to models that declare the `device.default_usb3_data` capability (e.g. `HBP_USB3_4CH_ADV`). Unsupported devices raise `FeatureNotSupportedError`.
+> **Note**: This API applies only to models that declare the `device.default_usb3_data` capability (e.g. `HBP_USB3_4CH_ADC`). Unsupported devices raise `FeatureNotSupportedError`.
 
 **Description**: Queries the USB3.0 data power-on default state of one or more channels.
 
@@ -919,21 +956,6 @@ channels = hub.get_channels()
 hub.set_channel_power(*channels, state=1)
 ```
 
-#### `get_identity()`
-
-**Description**: Returns cached device identity information, including serial port path, serial number, address, alias, model, channel count, hardware/firmware versions, operating mode, and more. Field values are raw types and serialize directly to JSON; unlike `get_device_info()`, missing values remain `None` instead of `"N/A"`.
-
-**Related**: for declared capability, specification, and hub identity information, prefer `get_capability()`; use `get_identity()` for the MCU serial number, address, and versions. `get_device_info()` remains as a legacy summary/re-query interface and is no longer recommended as the ordinary read entry point.
-
-**Returns**: `dict`: a dict of device identity information.
-
-**Example**:
-
-```python
-identity = hub.get_identity()
-print(identity["model"], identity["serial"])
-```
-
 #### `get_product_type()`
 
 **Description**: Queries the product type ID of the connected device.
@@ -948,7 +970,9 @@ product_type = hub.get_product_type()
 
 #### `get_capability(refresh=False)`
 
-**Description**: Returns the firmware's JSON capability declaration as a Python dict (an independent copy), containing the summary and all declared detail groups. By default it reads the cache taken at connection time; returns `None` when no firmware declaration exists and never fabricates fields for a model.  
+Current firmware for all five products returns a seven-group document with `protocol.capability_schema = 2`.
+
+**Description**: Returns the firmware's binary capability declaration as a Python dict (an independent copy), containing the public fields of the summary and declared detail groups. Factory provisioning data, including the signed identity slot, is omitted. Model, firmware version and serial number are available through the product information methods. By default it reads the cache taken at connection time; returns `None` when no firmware declaration exists and never fabricates fields for a model.
 Top-level capabilities may be plain booleans or dicts with a `supported` key; the firmware declaration structure is authoritative.  
 Use `json.dumps(caps, ensure_ascii=False)` when JSON text is needed.
 
@@ -962,7 +986,7 @@ Use `json.dumps(caps, ensure_ascii=False)` when JSON text is needed.
 ```python
 caps = hub.get_capability()
 if caps:
-    measurement = caps.get("measurement")
+    measurement = caps.get("capabilities", caps).get("measurement")
     supported = measurement is True or (
         isinstance(measurement, dict) and measurement.get("supported") is True
     )
@@ -970,9 +994,31 @@ if caps:
         values = hub.get_channel_measurements()
 ```
 
+
+#### `get_product_subtype()`
+
+Return the cached product configuration bitmask, or `None` when undeclared or invalid. Unknown bits are retained.
+
+| Constant | Mask | Configuration |
+| --- | --- | --- |
+| `SUBTYPE_NONE` | `0x00` | Standard |
+| `SUBTYPE_ADC` | `0x01` | External high-precision ADC |
+| `SUBTYPE_ETH` | `0x02` | Ethernet |
+
+The external high-precision ADC plus Ethernet configuration is `0x03`. Internal MCU ADC does not set `SUBTYPE_ADC`. Existing type IDs are unchanged: the seven-port external high-precision ADC variant retains `0x03`; all USB3 four-port configurations share `0x04`.
+
+```python
+from smartusbhub import SUBTYPE_ADC, SUBTYPE_ETH
+
+subtype = hub.get_product_subtype()
+if subtype is not None:
+    has_external_adc = bool(subtype & SUBTYPE_ADC)
+    has_ethernet = bool(subtype & SUBTYPE_ETH)
+```
+
 #### `get_product_name()`
 
-**Description**: Queries the product name of the connected device, e.g. `HBP_USB2_4CH` or `HBP_USB2_7CH_ADV`.
+**Description**: Queries the product name of the connected device, e.g. `HBP_USB2_4CH` or `HBP_USB2_7CH_ADC`.
 
 **Returns**: `str` or `None`: the product name; `None` when there is no response.
 
@@ -1035,7 +1081,7 @@ firmware_version = hub.get_firmware_version()
 
 **Description**: Queries the device hardware version.
 
-**Returns**: `int` or `None`: the hardware version; `None` when there is no response.
+**Returns**: A dictionary containing integer `hardware_version` and `revision` fields. Returns `None` on timeout.
 
 **Example**:
 

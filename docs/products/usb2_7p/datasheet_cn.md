@@ -1,4 +1,4 @@
-# SmartUSBHub Pro 7CH USB2.0 技术规格书
+# 智能程控 USB2.0 7口集线器 Pro 技术规格书
 
 [English](./datasheet.md)
 
@@ -6,18 +6,18 @@
 
 | 文档项 | 内容 |
 | --- | --- |
-| 适用产品 | SmartUSBHub Pro 7CH USB2.0 |
-| 订购代码 | `HBP_USB2_7CH`、`HBP_USB2_7CH_ADV` |
+| 适用产品 | 智能程控 USB2.0 7口集线器 Pro |
+| 订购代码 | `HBP_USB2_7CH`、`HBP_USB2_7CH_ADC` |
 | 文档版本 | v1.0 |
 | 发布日期 | 2026-07-23 |
 
 ## 1 产品概述
 
-SmartUSBHub Pro 7CH USB2.0 是一款七端口可编程 USB 2.0 High-Speed 集线器。设备可按通道独立控制下行端口的 VBUS 和 USB 2.0 D+ / D-，用于模拟插拔、断电重启、枚举顺序控制和异常恢复。ADV 版本还支持各通道的 VBUS 电压和输出电流测量。
+智能程控 USB2.0 7口集线器 Pro 是一款七端口可编程 USB 2.0 High-Speed 集线器。设备可按通道独立控制下行端口的 VBUS 和 USB 2.0 D+ / D-，用于模拟插拔、断电重启、枚举顺序控制和异常恢复。外部高精度 ADC 版本还支持各通道的 VBUS 电压和输出电流测量。
 
 ### 1.1 型号差异
 
-| 功能 | `HBP_USB2_7CH` | `HBP_USB2_7CH_ADV` |
+| 功能 | `HBP_USB2_7CH` | `HBP_USB2_7CH_ADC` |
 | --- | --- | --- |
 | 七路 VBUS 独立控制 | 支持 | 支持 |
 | 七路 D+ / D- 独立控制 | 支持 | 支持 |
@@ -32,14 +32,14 @@ SmartUSBHub Pro 7CH USB2.0 是一款七端口可编程 USB 2.0 High-Speed 集线
 - DATA 与 CMD 使用独立 USB-C 接口，数据链路与控制链路分离。
 - 支持 USB BC 1.2 CDP，单端口最大充电电流为 1.5 A；不支持 QC、USB PD 等快充协议。
 - 每通道提供约 2.1 A 的过流保护阈值和过流状态监控。
-- ADV 版本支持各通道电压/电流测量。
+- 外部高精度 ADC 版本支持各通道电压/电流测量。
 - 支持普通模式、互锁模式、默认电源状态、默认数据线状态、断电状态恢复和设备地址配置。
 
 ## 2 系统组成
 
 ### 2.1 系统框图
 
-![图 2-1 SmartUSBHub Pro 7CH USB2.0 系统框图](./assets/system_block_diagram.svg)
+![图 2-1 智能程控 USB2.0 7口集线器 Pro 系统框图](./assets/system_block_diagram.svg)
 
 DATA 口承载七路集线器数据；CMD 口枚举为 USB CDC 串口并接收控制指令。外部 DC 输入经两组 5 V 电源轨向下行端口供电。
 
@@ -90,7 +90,7 @@ DATA 口承载七路集线器数据；CMD 口枚举为 USB CDC 串口并接收�
 | 过流状态 | 支持按通道读取 |
 | 其他快充协议 | 不支持 QC、USB PD 等快充协议 |
 
-### 3.4 电压/电流测量（ADV 版本）
+### 3.4 电压/电流测量（外部高精度 ADC 版本）
 
 | 参数 | 范围 | 分辨率 | 精度 |
 | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ DATA 口承载七路集线器数据；CMD 口枚举为 USB CDC 串口并接收�
 
 | 文档 | 链接 |
 | --- | --- |
-| SmartUSBHub Pro 7CH USB2.0 使用指南 | [查看文档](./user_guide_cn.md) |
+| 智能程控 USB2.0 7口集线器 Pro 使用指南 | [查看文档](./user_guide_cn.md) |
 | SmartUSBHub 通信协议 | [查看文档](../../protocol_cn.md) |
 | SmartUSBHub 文档目录 | [查看文档](../../README_cn.md) |
 | SmartUSBHub Python 库说明 | [查看文档](../../../README_cn.md) |

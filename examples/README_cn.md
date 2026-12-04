@@ -1,14 +1,13 @@
 # SmartUSBHub 示例
 
-SmartUSBHub Python 库的可运行示例。每个脚本都是独立的，会自动连接找到的第一台
-设备，并在文件顶部的 docstring 中说明其用途。
+SmartUSBHub Python 库的可运行示例。每个脚本可独立运行，文件顶部说明其用途。
 
 [English](./README.md)
 
 ## 前置条件
 
-- 一台通过 USB 连接的 SmartUSBHub。示例通过 `SmartUSBHub.scan_and_connect()`
-  自动识别设备，无需指定串口名。
+- 一台通过 USB 连接的 SmartUSBHub。示例可自动发现设备。连接多台时，双 Host
+  切换示例要求用 `--port` 指定目标设备。
 - 确保串口未被其他程序占用。
 - SDK 与示例均只依赖 `pyserial`，无需额外安装其他包。
 
@@ -50,7 +49,20 @@ python examples/multi_device_channel_control.py
 
 | 示例 | 演示内容 | 使用文档 |
 | --- | --- | --- |
-| [extras/dataline_control.py](./extras/dataline_control.py) | 保持供电断开/恢复通道数据线 | [中文](./docs/extras_dataline_control_cn.md) / [en](./docs/extras_dataline_control.md) |
-| [extras/power_on_defaults.py](./extras/power_on_defaults.py) | 配置上电默认状态：电源开、数据线连接 | [中文](./docs/extras_power_on_defaults_cn.md) / [en](./docs/extras_power_on_defaults.md) |
+| [extras/dataline_control.py](./extras/dataline_control.py) | 保持供电，断开或恢复通道 USB2 数据线 | [中文](./docs/extras_dataline_control_cn.md) / [en](./docs/extras_dataline_control.md) |
+| [extras/power_on_defaults.py](./extras/power_on_defaults.py) | 配置通道供电与 USB2 数据线的上电默认状态 | [中文](./docs/extras_power_on_defaults_cn.md) / [en](./docs/extras_power_on_defaults.md) |
 | [extras/aging_cycle.py](./extras/aging_cycle.py) | 每通道 N 次上下电循环——老化/产测 | [中文](./docs/extras_aging_cycle_cn.md) / [en](./docs/extras_aging_cycle.md) |
 | [extras/alerts.py](./extras/alerts.py) | 配置过流告警规则并订阅事件 | [中文](./docs/extras_alerts_cn.md) / [en](./docs/extras_alerts.md) |
+| [extras/upstream_host_switch.py](./extras/upstream_host_switch.py) | 读取当前上行主机，或切换到 Host1／Host2 并回读确认 | [运行方法](#双-host-切换) |
+
+### 双 Host 切换
+
+将 CMD 口接到运行示例的电脑，两台数据主机分别接 Host1 和 Host2。设备固件须声明支持上行主机切换。切换前请停止传输并弹出下游存储设备。切换可能使下游设备重新枚举，当前固件会保存所选主机。
+
+```bash
+python examples/extras/upstream_host_switch.py
+python examples/extras/upstream_host_switch.py --host 2
+python examples/extras/upstream_host_switch.py --host 1
+```
+
+第一条命令查询当前所选主机。连接多台时，请用 `--port` 指定 CMD 串口。恢复时传入第一条命令查到的主机编号。

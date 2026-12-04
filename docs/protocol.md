@@ -6,6 +6,8 @@ SmartUSBHub communicates with the host through its USB CDC command port. This do
 
 [简体中文](./protocol_cn.md) · [Download PDF](./downloads/protocol-en.pdf) · [Product documentation](./README.md) · [Python SDK](../README.md)
 
+This edition is provided under the MixedSignalLab SmartUSBHub SDK and Communication Protocol License 1.0 for use with genuine MixedSignalLab SmartUSBHub hardware. See `LICENSE` and `NOTICE` in the SDK distribution for the full terms.
+
 ## Document navigation
 
 - [Frame formats](#frame-formats)
@@ -127,7 +129,7 @@ query/set APIs report failure without triggering timeout recovery for a rejectio
 
 Partial receive frames expire after 250 ms of idle time in the SDK and 20 ms in
 the current MCU parser; these are inter-byte limits, separate from command response
-timeouts (including slow authentication). A valid unknown command receives status 1;
+timeouts. A valid unknown command receives status 1;
 bad CRC frames are discarded. CDC splits a frame into endpoint packets.
 
 ## Command reference
@@ -1350,7 +1352,9 @@ be upgraded together. PAC power is unaffected by the V/I eight-point averaging s
 
 #### Measurement filter (CMD: 0x29)
 
-USB3 four-port firmware starts with the PAC1944 hardware 8-point average. The `measurement` detail declares `default_filter: "avg8"` (null on BASIC without PAC). Studio Pro has no filter setting. The existing SDK 0x29 interface remains compatible; temporary changes revert to avg8 after reboot.
+USB3 filter modes: 0=instant, 1=PAC avg8, 2=avg8+SW16, 3=avg8+SW32 (boot default), 4=avg8+SW64. Empty 0x29 queries; one byte sets while capture is stopped. Current product firmware persists a changed mode to App Flash before acknowledging success; reboot restores the saved selection. Factory reset restores mode3. Save failure returns FF without applying the new runtime mode; unchanged selections do not rewrite Flash. Firmware measurement detail declares `filters` (instant/avg8/avg8_sw16/avg8_sw32/avg8_sw64), `default_filter: "avg8_sw32"`, and `software_average` with points [16,32,64] and profiles rows [mode,hardware_points,software_points]. The compact summary lists base 0/1; merge the detail for all modes. Legacy firmware supports only its declared modes.
+
+Queries and streams use the same firmware-averaged V/I cache; hosts must not average it again by default. Warm-up uses available samples without zero padding. Errors, long gaps and session/filter/rate changes reset the window. At 250Sa/s the software windows span 64/128/256ms with 30/62/126ms group delay. Values remain integer mV/mA; power remains PAC VPOWER. Batch v2/v3 byte3 high nibble carries the full mode ID 0..4; low nibble remains the channel mask. Old SDKs accept only 0/1: upgrade SDK/Apps for combined modes. Record identities identify the newest window input.
 
 #### Board temperature query (CMD: 0x25)
 
@@ -2418,7 +2422,7 @@ and a seven-byte V2 aggregate response.
 | Get all USB3 data defaults | `0x3B` | `get_default_usb3_dataline_status()` |
 
 The `0x2B` device detail declares `default_status_mask=true`, cached as `device.default_status_mask`.
-USB2 queries additionally require `usb2_data_switch`, and USB3 queries require `device.default_usb3_data=true`.
+All five current firmware targets support whole-device reads of live port power, power defaults and USB2 connection defaults. USB3 default queries require `device.default_usb3_data=true`.
 This layout supports up to 12 channels. Ten channels occupy 20 bits.
 
 A request is `55 5A CMD 00 00 SUM8`. The response layout follows.
@@ -2868,7 +2872,7 @@ Older firmware does not gain this command automatically; USB throughput is outsi
 
 | data[0]        | data[1]       |
 | -------------- | ------------- |
-| Version [15–8] | Version [7–0] |
+| Hardware revision | Hardware version |
 | -              | -             |
 
 
@@ -2882,10 +2886,10 @@ Older firmware does not gain this command automatically; USB throughput is outsi
 **Response**:
 
 ```
-55 5A FE 00 03 01
+55 5A FE 02 03 03
 ```
 
-**Hardware Version: 3 / V1.3**
+**Hardware version 3, revision 2**
 
 #### Query protocol format (CMD: 0xF2)
 
@@ -2896,172 +2900,59 @@ V1/V2 controls and Bootloader DFU framing remain independent.
 
 #### Capability query (CMD: 0x2B)
 
-`GET_CAPABILITIES` takes an empty current-V3 request for the summary, or the UTF-8
-selector `measurement` for channel-measurement specifications. It returns UTF-8
-JSON without a trailing NUL. It declares implemented product/firmware features, independent of
-sensor readiness or the success of the current reading. Board temperature and
-channel measurement support both belong here.
+All five MCU targets use the same V3 binary format. Send an empty payload for the summary. For a detail, send its one-byte ID from the table. The SDK exposes the advertised names in `protocol.advertised_detail_groups`.
 
-`usb_hub.speed` is an integer maximum supported data Hub signaling rate in Mbps.
-USB2 models declare `480`, and USB3 four-port models (including ADV) declare `5000`.
-Older firmware may omit this field, in which case the speed is unknown.
-SDK `get_capability()` preserves the field as declared.
-
-```json
-{
-  "schema": 1,
-  "channels": 4,
-  "usb_hub": {"supported": true, "speed": 5000, "serial": "", "container_id": ""},
-  "power": true,
-  "usb2_data_switch": true,
-  "usb3_data_switch": true,
-  "upstream_host_switch": true,
-  "debug_log": true,
-  "overcurrent": false,
-  "button_control": false,
-  "authentication": false,
-  "current_limit_switch": false,
-  "identify": true,
-  "device_alias": true,
-  "channel_names": true,
-  "auto_restore": true,
-  "interlock": true,
-  "measurement": {
-    "supported": true,
-    "controllable": true,
-    "channel_mask": 15,
-    "voltage": true,
-    "current": true,
-    "power": true,
-    "stream": true,
-    "capture": true,
-    "filters": [
-      "instant",
-      "avg8"
-    ],
-    "sample_rates": [
-      10,
-      100,
-      250
-    ]
-  },
-  "board_temperature": {
-    "supported": true,
-    "controllable": false,
-    "readable": true,
-    "unit": "celsius",
-    "scale": 100
-  },
-  "detail_groups": [
-    "measurement"
-  ]
-}
-```
-
-The example illustrates a measurement-capable USB3 four-port device. `measurement.power=true`
-means the device supplies power readings; hardware-monitor products use hardware power,
-while other measurement products calculate it from voltage and current. USB2 measurement
-models report V/I support without board temperature; non-measurement models report
-measurement.supported=false and channel_mask=0. Empty filters/sample_rates lists
-mean there is no selectable configuration, not that basic measurement is absent.
-Accumulation, energy and charge remain unavailable; threshold alerts use the alerts capability.
-
-The SDK reads and caches this at connection setup. `get_capability()` returns
-the merged MCU declaration, or None when it is unavailable. The SDK internally
-uses the historical product adapter for legacy controls. UI polling/visibility use
-the declaration; STATUS=5/current temperature status 2 means temporarily unavailable
-and does not remove the feature. Only legacy devices use reply-based probing.
-
-
-Capability authority:
-
-- Current devices: the firmware JSON is authoritative; model/version knowledge never overrides it.
-- Missing fields remain supported=None. A failed current-device query yields capabilities_source="unavailable".
-- Legacy devices: capabilities_source="legacy" uses the isolated historical model/version adapter.
-- An unknown model can use declared generic features; channel count comes from the device. The product catalog is display metadata.
-- New products do not extend the legacy capability table. PRODUCT_TYPE_TABLE/get_product_info() retain deprecated enable_* fields only for old callers; connected-device decisions use firmware declarations and the internal legacy adapter. Unknown feature metadata does not imply a public SDK control API.
-
-The public document preserves simple JSON boolean features. The internal control adapter normalizes them to {supported, controllable}.
-Measurement/temperature retain structured metadata. measurement.stream selects ordinary
-V3 streaming and capture selects batches; current devices are not gated by firmware-major heuristics.
-
-##### Channel measurement specifications
-
-The SDK queries only advertised detail_groups, fetches measurement at connection
-setup, and merges it into get_capability()["measurement"]. Every payload stays
-within 1024 bytes. Missing/failed details stay unknown without model-table inference
-or a change to supported. An unknown selector returns STATUS=2. Board temperature
-keeps only its summary capability and existing read format; it has no specifications selector.
-
-Example detail response:
-
-```json
-{
-  "schema": 1,
-  "section": "measurement",
-  "measurement": {
-    "supported": true,
-    "source": "hardware_monitor",
-    "specs": {
-      "voltage": {
-        "unit": "mV",
-        "wire_step": 1,
-        "output_step": 1,
-        "adc_bits": 16,
-        "adc_lsb": [
-          9000,
-          65536
-        ],
-        "nominal_span": [
-          0,
-          9000
-        ],
-        "accuracy": null
-      },
-      "current": {
-        "unit": "mA",
-        "wire_step": 1,
-        "output_step": 1,
-        "adc_bits": 16,
-        "adc_lsb": [
-          5000,
-          65536
-        ],
-        "nominal_span": [
-          0,
-          5000
-        ],
-        "accuracy": null,
-        "zero_below": 0
-      }
-    }
-  }
-}
-```
-
-| Field | Meaning |
+| ID (hex) | Detail |
 | --- | --- |
-| source | Current implementation: hardware_monitor, multi_channel_monitor or internal_adc |
-| unit | Value unit: currently mV or mA |
-| wire_step | Encoding quantum, currently 1; not a guarantee of resolvable change |
-| output_step | Fixed numeric output increment; 8mV for multichannel measurement unit voltage, 1mV/1mA for measurement hardware; null when nonuniform or unknown |
-| adc_bits | Nominal converter bits, not system ENOB or protocol field width |
-| adc_lsb | Nominal raw-count scale as [numerator, denominator], in unit |
-| nominal_span | Nominal conversion full scale; not the USB port's permissible supply/input range |
-| accuracy | End-to-end accuracy; null without calibration/acceptance evidence |
-| zero_below | Product current zeroing threshold in mA; 0 means no additional positive-current deadband |
+| 01 | measurement |
+| 02 | device |
+| 03 | alerts |
+| 04 | diagnostics |
+| 05 | filtering |
+| 06 | defaults |
+| 07 | options |
 
-measurement hardware scales are 9000/65536mV and 5000/65536mA per count. multichannel measurement unit scales are 8mV
-and 1mA; currents below 3mA are zeroed. The internal 12-bit ADC nominal scales
-are 6050/4095mV and 33000/28665mA. Intermediate integer conversion, filtering and
-the <=30mA deadband make internal-ADC current output nonuniform (output_step=null).
-These scales do not claim noise, ENOB or system accuracy. Signed ADC formats
-cannot be interpreted by nominal bit count alone; use adc_lsb. multichannel measurement unit values follow
-the TI datasheet/driver; measurement hardware/internal-ADC scales follow the current conversion code.
+Every successful V1 payload starts with the fixed nine bytes `B2 54 B6 C2 18 22 AA 73 02`, followed by the section ID (00 for summary) and measurement family ID. This wire ID stays constant across compatible extensions. The SDK document schema is `protocol.capability_schema` and the device interface version is `protocol.version`.
 
-##### Device and alert detail groups
+Fields are length-delimited. A short record contains an ID (1–255), a one-byte value length and the value. For IDs 256–65535, the first byte is zero and the length includes the two-byte little-endian ID at the start of the value. Integers are little-endian, text is UTF-8 and the maximum payload is 1024 bytes. The advertised section bitmap is 4–32 bytes, least significant byte first. Bit *n* advertises section *n*.
 
-The summary now advertises `device` and, for hardware measurement unit, `alerts` detail groups. Query them with the same UTF-8 selector. `device` declares default power/data state configuration, address, reboot, factory reset, bootloader entry and upstream-host choices (1/2, Flash). `alerts` declares Flash persistence, MCU-default queries, events, history/lock clearing, power-on retry, a 2000 ms healthy quiet period before automatic history clearing, and shutdown of power plus USB2/USB3 data. Threshold bounds are inclusive: OC/UC 0–4999 mA, OV/UV 0–8999 mV, OP 0–44999 mW. MCU defaults are enabled OCP at the product-defined current, one sample, notify; other rules are disabled at zero, one sample, notify. These describe capabilities, not current readiness or configuration. Existing summary fields remain compatible.
+A reader skips unknown fields by length and requests recognized advertised sections. For an unknown measurement family it can still read the common sections. An absent optional field stays unknown. An unsupported wire ID, truncated field or invalid known value makes that reply unusable. Extensions allocate new IDs and preserve the units, types and meaning of existing fields and profiles.
+
+| Group | Contents |
+| --- | --- |
+| `identity` | Model, subtype mask and USB hub identifiers |
+| `protocol` | Interface version, capability schema and advertised detail selectors |
+| `capabilities` | Channel control, device management, measurement and protection |
+| `specifications` | Channel count, maximum USB speed, current rating, power-on spacing and measurement specifications |
+| `options` | High-precision ADC, Ethernet, Wi-Fi and low-current keep-alive hardware |
+| `factory_defaults` | Factory filter selection and alert rules |
+| `diagnostics` | Uptime, reset flags and history, and system runtime statistics |
+
+`capabilities.device_management.port_device_info_supported` indicates whether the host can identify and display the USB device connected to each port. Read it from the `device` detail. The host operating system supplies the device name, VID/PID, manufacturer and serial number.
+
+The optional `diagnostics.system_runtime` object reports `current_session_min`, `total_runtime_min` and `longest_session_min` in whole minutes, rounded down. Totals include the current session. Power loss can discard time since the last successful parameter-page save. Counts in the same object are `boot_count`, `watchdog_reset_count`, `params_page_write_count` and, on models with the detected PAC protection monitor, `protection_trip_count`. A port entering protection lockout counts once until unlocked. Only verified parameter-page writes are counted.
+
+**Clock synchronization.** The Python SDK synchronizes UTC during the shared connection handshake for `SmartUSBHub.connect(port)`, the constructor and TCP connections. A boolean `diagnostics.time_valid` advertises support. V3 command `0x3C SET_UTC_TIME` takes four unsigned little-endian Unix seconds and acknowledges with an empty payload. Read the current snapshot with `hub.get_capability(refresh=True)["diagnostics"]`. After reset, `time_valid` is false and `unix_time_s` is null. Once set, UTC advances with the monotonic device clock in RAM.
+
+Each option reports `installed` as true (fitted), false (absent) or null (unknown). The high-precision ADC reports its nominal converter resolution as an integer in `adc_bits`, or null when absent or undetected. Ethernet and Wi-Fi have a nullable `info` object. The Ethernet AT variant reports module, cached firmware version and MAC, target IPv4 configuration, TCP server port and configuration verification. Wi-Fi providers may report module, firmware_version, mac_address, ssid and ipv4_address. Low-current keep-alive reports `nominal_current_levels_ma`, e.g. `[100]` for a fixed nominal 100 mA, `[]` for absent and null for unknown.
+
+`capabilities.channel_control.usb2_data_default_connection_configurable` declares whether the per-port default USB2 data connection setting can be read and written (0x0E and 0x0D). `usb2_data_connection_switchable` describes live connection control. HBL_USB2_2CH supports independent switching, state readback and configurable power-on connection defaults for both USB2 data ports. HBL_USB2_2CH offers no hardware options and reports false in all four `installed` fields.
+
+Capability fields describe available operations. For example, `port_power_switchable` allows live port power control, `default_power_state_configurable` allows setting the boot power state. All five products support aggregate state queries. USB2 and USB3 use matching `*_data_connection_switchable` and `*_data_default_connection_configurable` fields. Use the corresponding queries to read the current settings and states.
+
+`system_temperature.supported` describes the board-mounted system temperature sensor. The measurement detail reports `power_source` as `hardware_monitor` (PAC VPOWER), `voltage_times_current` (voltage multiplied by current), or null. Both alert types and factory rules use overcurrent, undercurrent, overvoltage, undervoltage and overpower. Ethernet module information includes the complete `web_config_url`.
+
+All products advertise `device`, `measurement`, `diagnostics` and `options`. Hardware-dependent sections are `filtering`, `alerts` and `defaults`. A detail response contains its `section` and a fragment of one or more groups. Merge objects by key, keep arrays intact and omit the transport label `section`. Missing details stay unknown. An explicit `false` is a negative capability declaration.
+
+The SDK returns the public fields of the merged seven-group document from `hub.get_capability()`. For example, read the channel count from `doc["specifications"]["channel_count"]` and available sample rates from `doc["capabilities"]["measurement"]["sample_rates_sps"]`. Current settings, live measurements have separate queries.
+
+Read the per-port range stated in the product specification from `specifications.measurement.voltage.specified_range` (mV) and `specifications.measurement.current.specified_range` (mA). Each range contains `min` and `max`. An absent field means the device has not declared this range. `nominal_range` describes the ADC conversion span.
+
+When present, `identity.firmware_build` is the date and time stored by the compiler in the running App image header, for example `Nov  4 2026 12:34:56`. It uses the compiler's build-time timezone without an offset. Older firmware may omit this field.
+
+The optional `identity.bootloader_version` reports the installed Bootloader version as a string such as `3.0`. Compatible firmware sends this field when the Bootloader requires an exact version match with the running App image header. An absent field means the installed version cannot be confirmed.
+
+The assembly mask in `identity.subtype_mask` uses bit 0 for an external ADC and bit 1 for Ethernet. Internal MCU ADC does not set bit 0. An absent mask means the assembly is unknown. Measurement details in `specifications.measurement` describe protocol units, output steps and nominal converter resolution where available. Read live values using the measurement commands.
 
 #### Variable-length serial-number response (CMD: 0xF9)
 
@@ -3089,10 +2980,9 @@ The following V3 frame contains the serial number:
 
 #### Data Hub identity binding
 
-USB3 four-port firmware includes `usb_hub: {"supported": true, "serial": "..."}`
-in the root GET_CAPABILITIES response. This is the USB hub controller USB serial string,
+USB3 four-port firmware reports `identity.usb_hub.serial` in the schema 2 GET_CAPABILITIES summary. This is the USB hub controller USB serial string,
 not the MCU serial or raw chip UUID. An empty string means unavailable. SDK
-`get_capability()` preserves this group. Firmware also provides `usb_hub.container_id`: the 16 UUID register bytes
+`get_capability()` preserves this group. Firmware also provides `identity.usb_hub.container_id`: the 16 UUID register bytes
 in register order as 32 lowercase hex digits. Match this to the OS USB BOS
 Container ID (ignore hyphens/braces and case) to combine USB2/USB3 peers.
 The SuperSpeed branch may have no serial string. If both Container IDs are
@@ -3102,19 +2992,19 @@ association from enumeration order or the number of connected control devices.
 
 #### USB3 four-port model identity
 
-HBP_USB3_4CH and HBP_USB3_4CH_ADV share product, DFU and certificate family ID 0x04.
-The GET_CAPABILITIES summary `model` identifies the variant detected at startup.
-Measurement and protection declarations follow detection; later measurement hardware faults never downgrade ADV.
+HBP_USB3_4CH, HBP_USB3_4CH_ADC, HBP_USB3_4CH_ETH and HBP_USB3_4CH_ADC_ETH share product, DFU and certificate family ID 0x04. Their subtype masks are 0x00, 0x01, 0x02 and 0x03 respectively. These names describe configuration combinations; availability is determined by the product specification and order.
+The schema 2 GET_CAPABILITIES summary field `identity.model` identifies the variant detected at startup.
+Measurement and protection declarations follow detection; later measurement hardware faults never downgrade external high-precision ADC.
 Firmware without `model` retains its historical catalog name.
 
-ADV declares `overcurrent: {"supported":true,"status_api":"alerts"}`. The SDK reads
+The external high-precision ADC variant declares `overcurrent: {"supported":true,"status_api":"alerts"}`. The SDK reads
 OC active/history bits through measurement hardware alert status. Clear history with clear_alert_latch;
 unlock protection separately with reset_protection_trip. The legacy
 clear_channel_oc_latch API is rejected for measurement hardware devices. BASIC without measurement hardware reports false.
 
 #### Reset diagnostics and uptime
 
-The `device` detail of `0x2B GET_CAPABILITIES` includes read-only `diagnostics`:
+The `diagnostics` selector of `0x2B GET_CAPABILITIES` returns read-only diagnostics:
 `reset_flags` captures RCC RSTSCKR bits 31:25 once at startup before clearing the
 hardware sticky flags. Repeated queries do not clear the retained value.
 `uptime_ms` is a uint32 millisecond counter (wraps after about 49.7 days).
@@ -3122,7 +3012,7 @@ Masks: OPA `0x02000000`, pin `0x04000000`, POR/PDR `0x08000000`, software
 `0x10000000`, independent watchdog `0x20000000`, window watchdog `0x40000000`,
 low-power `0x80000000`. Multiple flags may be set. POR/PDR does not identify the
 voltage waveform or fault location by itself.
-Read via `hub.get_capability(refresh=True)["device"].get("diagnostics")`;
+Read via `hub.get_capability(refresh=True)["diagnostics"]`;
 a missing field on older firmware means unavailable, not zero. SDK connection
 logs include the hex flags; Studio Pro capability JSON (normal and developer modes) and factory
 tools can inspect the same read-only detail without a new command.
@@ -3130,12 +3020,6 @@ tools can inspect the same read-only detail without a new command.
 #### Developer logs (CMD: 0x24 / 0x26)
 
 For HBP_USB3_4CH, V3 `0x26` payload `[1]` subscribes to MCU log streaming; `[0]` unsubscribes. The response echoes the state, or FF for unsupported/invalid requests. Developer mode subscribes once per connection and unsubscribes on exit. The MCU pushes `0x24` UTF-8 frames (up to 240 bytes, STREAM flag set) when logs exist; no empty heartbeat frames or ACK completion. The protocol task sends at most one log frame per 20ms. Buffer overflow drops oldest bytes; USB de-enumeration disables streaming. Normal startup does not subscribe.
-
-#### Authentication applicability
-
-Non-HBL_USB2_4CH firmware omits genuine-authentication dispatch and validation.
-Commands 0xD0/0xD1/0xD2 return generic UNSUPPORTED_COMMAND and authentication=false.
-HBL authentication remains unchanged. DFU CRC/HMAC image verification is separate and retained.
 
 ### Appendix: frame checksums and construction
 
@@ -3189,7 +3073,7 @@ little-endian.
 
 | CMD | Direction | Request payload | Response or notification payload |
 | --- | --- | --- | --- |
-| `0x2B` | Host ↔ device | Empty=summary; measurement=channel specs | UTF-8 JSON capabilities or specifications |
+| `0x2B` | Host ↔ device | Empty payload for summary, one-byte detail ID otherwise | Binary capability profile and tagged values |
 | `0x1A` | Host ↔ device | `[channel_mask, request_flags]` | `[channel_mask, fresh_mask, valid_mask, sample_period_ms, sample_tick_u32_le, measurements...]` |
 | `0x1E` | Host ↔ device | `[channel_1_based, name_utf8...]` | `[channel_1_based, stored_name_utf8...]` |
 | `0x1F` | Host ↔ device | `[channel_1_based]` | `[channel_1_based, stored_name_utf8...]` |
@@ -3279,7 +3163,7 @@ print(frame.hex(" ").upper())
 
 `Board temperature`: the board’s temperature reading, in units of 0.01 °C.
 
-`Capability summary`: JSON returned by 0x2B, declaring the features exposed by the device.
+`Capability summary`: Decoded declaration returned by 0x2B, declaring the features exposed by the device.
 
 `Detail group`: a group listed in `detail_groups`; query its name for more detailed specifications.
 
@@ -3315,4 +3199,4 @@ print(frame.hex(" ").upper())
 
 `SDK`: software development kit; here, the smartusbhub Python library.
 
-`JSON / UTF-8 / NUL`: capability responses contain UTF-8 JSON without a terminating NUL.
+`Capability wire ID` identifies the stable binary V1 contract for 0x2B.

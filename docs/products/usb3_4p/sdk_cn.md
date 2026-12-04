@@ -36,7 +36,7 @@ from smartusbhub import SmartUSBHub
 
 hub = SmartUSBHub("COM3")  # macOS 例如 /dev/cu.usbmodemXXXX
 try:
-    print(hub.get_identity())
+    print(hub.get_product_name(), hub.get_serial_no())
     print(hub.get_capability())
     assert hub.product_type == 0x04
     print(hub.get_upstream_host())
@@ -98,7 +98,7 @@ finally:
 
 固件 1.0.0 配合 SDK 1.3.0 支持四路带序号批量采集，档位为 10/100/250 Sa/s，默认 250。`set_channel_measurement_stream()` 自动协商采样率，`get_stream_channel_measurements()` 按顺序逐条消费批次数据，不会只保留批次最后一条。`sample_time_us` 是 MCU 发出 REFRESH 请求的时间，按 32 位微秒回绕，不是精确的 ADC 转换时刻。`capture_statistics` 和 `measurement_queue_drops` 分别报告设备侧和主机侧的丢样情况。
 
-`set_measurement_filter(0)` 选择瞬时值；`set_measurement_filter(1)` 使用测量单元内置的 8 点滑动平均。窗口约 7.8 ms、群延迟约 3.4 ms、-3 dB 带宽约 57 Hz；输出仍为所选采样率，相邻滤波结果共享原始转换样本，没有额外的软件滤波。切换会短暂停流并清空旧批次；设置只保存在 RAM 中，重启后默认为瞬时值。`get_measurement_filter()` 可查询当前设置。
+`set_measurement_filter(mode)` 支持0瞬时、1纯硬件8点、2/3/4硬件8＋软件16/32/64点；使用`measurement_filter_options()`读取设备支持的选项。设置时短暂停流，写入设备Flash并读回确认后恢复流；重启恢复上次选择，恢复出厂设置回到3档。`get_measurement_filter()`查询当前档位。软件平均在产品固件中完成，上位机直接读取结果。
 
 ```python
 hub.set_measurement_filter(1)

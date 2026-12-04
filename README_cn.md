@@ -2,11 +2,11 @@
 
 [English](./README.md)
 
-**文档导航**：[快速上手](#快速上手) · [通信协议](./docs/protocol_cn.md) · [产品文档](./docs/README_cn.md) · [示例说明](./examples/README_cn.md)
+**文档导航**：[快速上手](#快速上手) · [通信协议](./docs/protocol_cn.md) · [产品文档](./docs/README_cn.md) · [示例说明](./examples/README_cn.md) · [SDK 许可](#sdk-许可)
 
-**文档版本**：v1.3.1 · 更新日期：2026年11月12日。
+**文档版本**：v1.4.1 · 更新日期：2026年12月4日。
 
-SDK 1.3.1 修复旧式 V3 测量数据和连续采集控制确认的兼容问题，公开 API 与协议 API 版本保持不变，详情见[更新日志](./CHANGELOG_cn.md)。
+SDK 1.4.1 增加以太网型号的 TCP 连接支持，支持设备声明的测量滤波档位，并停用固件升级提醒。本版采用下文所述的 SDK 与通信协议许可，详见[更新日志](./CHANGELOG_cn.md)。
 
 本文档适用于 SDK 支持的 SmartUSBHub 型号。使用前请确认设备型号，并选择对应的产品文档。
 
@@ -20,9 +20,9 @@ SmartUSBHub 不同型号的端口数量、供电能力、测量能力和专用�
 
 | 产品名称                       | 型号 / 订购代码                          | 通道数量 | USB 规格             | 技术规格书                                            | 使用指南                                             |
 | -------------------------- | ---------------------------------- | ---: | ------------------ | ------------------------------------------------ | ------------------------------------------------ |
-| SmartUSBHub Pro 4CH USB2.0 | `HBP_USB2_4CH`, `HBP_USB2_4CH_PSU` |    4 | USB 2.0 High-Speed | [技术规格书](./docs/products/usb2_4p/datasheet_cn.md) | [使用指南](./docs/products/usb2_4p/user_guide_cn.md) |
-| SmartUSBHub Pro 7CH USB2.0 | `HBP_USB2_7CH`, `HBP_USB2_7CH_ADV` |    7 | USB 2.0 High-Speed | [技术规格书](./docs/products/usb2_7p/datasheet_cn.md) | [使用指南](./docs/products/usb2_7p/user_guide_cn.md) |
-| SmartUSBHub Pro 4CH USB3.0 | `HBP_USB3_4CH_ADV`                 |    4 | USB 3.0 SuperSpeed | —                                                | —                                                |
+| 智能程控 USB2.0 4口集线器 Pro | `HBP_USB2_4CH`, `HBP_USB2_4CH_PSU` |    4 | USB 2.0 High-Speed | [技术规格书](./docs/products/usb2_4p/datasheet_cn.md) | [使用指南](./docs/products/usb2_4p/user_guide_cn.md) |
+| 智能程控 USB2.0 7口集线器 Pro | `HBP_USB2_7CH`, `HBP_USB2_7CH_ADC` |    7 | USB 2.0 High-Speed | [技术规格书](./docs/products/usb2_7p/datasheet_cn.md) | [使用指南](./docs/products/usb2_7p/user_guide_cn.md) |
+| 智能程控 USB3.0 4口集线器 Pro | `HBP_USB3_4CH_ADC`                 |    4 | USB 3.0 SuperSpeed | —                                                | —                                                |
 
 如使用其它受支持的订购代码，请查阅随该设备提供的型号专用资料。
 
@@ -76,8 +76,28 @@ python -m pip install -e .
 ├── docs                  # 产品指南与通信协议
 ├── examples              # 例程
 ├── requirements.txt      # SDK 核心依赖
-└── smartusbhub.py        # 功能源码
+└── smartusbhub/          # Python 源码包
 ```
+
+如果项目直接使用 SDK 源码，请复制整个 `smartusbhub/` 目录。源码和 pip 安装都通过公共入口支持 `from smartusbhub import SmartUSBHub`。[\_\_init\_\_.py](smartusbhub/__init__.py)
+
+### 按任务查找接口和源码
+
+| 要做的事 | 调用示例 | 源码文件 |
+| --- | --- | --- |
+| 连接或断开设备 | `SmartUSBHub.connect(port)` | [hub_connection.py](smartusbhub/hub_connection.py) |
+| 切换端口供电或 USB 数据线 | `hub.set_channel_power(1, state=1)` | [port_control.py](smartusbhub/port_control.py) |
+| 启用指定端口的 BC1.2 充电 | `hub.set_channel_bc12_charging(1, 2, enabled=True)` | [port_control.py](smartusbhub/port_control.py) |
+| 读取端口电压（mV）、电流（mA）或功率（mW） | `hub.get_channel_current(1)` | [port_measurements.py](smartusbhub/port_measurements.py) |
+| 查询保护状态、设置告警 | `hub.get_alert_status()` | [protection_and_alerts.py](smartusbhub/protection_and_alerts.py) |
+| 设置上电时端口的默认供电和数据连接 | `hub.set_default_power_status(1, enable=True, status=1)` | [startup_settings.py](smartusbhub/startup_settings.py) |
+| 设置设备地址、闪灯识别或复位 | `hub.identify_device()` | [device_control.py](smartusbhub/device_control.py) |
+| 读取型号、固件版本和序列号 | `hub.get_product_name()`、`hub.get_firmware_version_string()`、`hub.get_serial_no()` | [device_identity.py](smartusbhub/device_identity.py) |
+| 查询当前设备声明的功能 | `hub.get_capability()` | [device_capabilities.py](smartusbhub/device_capabilities.py) |
+
+维护协议时，可在 [_device_protocol.py](smartusbhub/_device_protocol.py) 查命令编号和帧格式，在 [_capability_decoder.py](smartusbhub/_capability_decoder.py) 查设备能力报文的解码方式。旧固件的型号回退表在 [_product_catalog.py](smartusbhub/_product_catalog.py)，异常类型在 [errors.py](smartusbhub/errors.py)。命令同步锁见 [_command_lock.py](smartusbhub/_command_lock.py)。
+
+解码模块在加载时读取一次 [capabilities-v1.json](smartusbhub/capabilities-v1.json)。这份能力定义表来自固件，安装 SDK 时会一并安装。
 
 ### 运行例程
 
@@ -100,8 +120,6 @@ python examples/power_measurement_oneshot.py
 
 通过导入 `smartusbhub` 库即可集成到你的项目之中。
 
-SDK 采用 Apache-2.0 许可证。集成或再分发时，请遵循 Apache-2.0 第 4 条，以可读形式保留许可证、版权声明及 `NOTICE` 中的归属声明。
-
 1. 导入 `smartusbhub` 库到你的工程：
    ```python
    from smartusbhub import SmartUSBHub
@@ -117,6 +135,23 @@ SDK 采用 Apache-2.0 许可证。集成或再分发时，请遵循 Apache-2.0 �
    ```python
    hub = SmartUSBHub("/dev/cu.usbmodem132301")
    ```
+
+## 从 1.3.1 迁移
+
+- 设备信息请使用 `get_device_info()`，旧 `get_capabilities()` 已移除，设备能力请使用 `get_capability(refresh=False)`。这两个接口分别返回设备信息与能力字典，返回结构与旧接口不同。
+- 1.4.1 的公开 SDK 已移除 `get_identity()`、`authenticate_device()`、`discard_measurement_backlog()` 和 `measurement_stream_counter()`。如需读取已缓存的测量值，可调用 `get_cached_measurements(*channels)`。
+- `FirmwareUpdateRecommendedWarning` 仍可导入，供已有代码使用。连接及读取设备信息时已停止发出固件升级提醒。
+- `decode_usb3_capture_batch(payload)` 仍是 `decode_measurement_capture_batch(payload)` 的兼容别名。旧 USB2.0 数据线接口、`get_latest_measurements()`、`scan_and_connect_by_address()` 和 `register_disconnect_callback()` 仍可调用，并会发出 `LegacyAPIWarning`。
+
+## SDK 许可
+
+新版采用 MixedSignalLab SmartUSBHub SDK 与通信协议许可 1.0，覆盖按该许可发布的各语言 SDK 实现及通信协议资料。SDK 可在主机电脑或服务器上运行。受许可的 SDK、通信协议资料及其修改版仅可用于开发或支持 MixedSignalLab 正品 SmartUSBHub 硬件。
+
+你可以免许可费将 SDK 集成到自己的商业应用中，也可以对应用收费。SDK 源码和通信协议资料可以公开，可以免费单独分发或随应用分发。受许可资料本身不得出售、出租或单独收费。
+
+再分发时须附上许可证、保留适用的版权和署名声明，并标明所做的修改。详见 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。
+
+授权方为 **混合电子科技**，使用 MixedSignalLab 品牌。法务邮箱为 legal@mixedsignallab.com。
 
 ## **用户接口**
 
@@ -334,7 +369,7 @@ status = hub.get_channel_usb2_dataline_status(1, 2)
 #### `set_channel_usb3_dataline(*channels, state)`
 
 
-> **注意**: 此 API 仅适用于声明 USB3.0 数据开关能力的型号（如 `HBP_USB3_4CH_ADV`）。不支持的设备会抛出 `FeatureNotSupportedError`。
+> **注意**: 此 API 仅适用于声明 USB3.0 数据开关能力的型号（如 `HBP_USB3_4CH_ADC`）。不支持的设备会抛出 `FeatureNotSupportedError`。
 
 
 **描述**：设置指定通道的 USB 3.0 数据开关状态。
@@ -605,6 +640,8 @@ latest = hub.get_cached_measurements(*hub.get_channels())
 
 **相关**：`supported_sample_rates()` 返回设备声明的采样率元组；`supports_measurement_capture()` 返回设备是否支持批量采集。
 
+可以用 `smartusbhub.decode_measurement_capture_batch(payload)` 解码一个测量采集批次的原始载荷。
+
 
 **示例**：
 
@@ -634,7 +671,7 @@ if 100 in rates:
 #### `get_channel_oc_status()`
 
 
-> **注意**：HBP_USB2_7CH 与 HBP_USB2_7CH_ADV 都支持各端口过流状态。其他型号是否支持取决于硬件和固件。
+> **注意**：HBP_USB2_7CH 与 HBP_USB2_7CH_ADC 都支持各端口过流状态。其他型号是否支持取决于硬件和固件。
 
 
 **描述**：查询每个通道的过流实时状态和锁存状态。
@@ -673,7 +710,7 @@ hub.clear_channel_oc_latch()
 ```
 
 
-> **注意**: 此组 API 仅适用于设备声明 `alerts` 能力的型号（如 `HBP_USB3_4CH_ADV`）。不支持的设备会抛出 `FeatureNotSupportedError`。
+> **注意**: 此组 API 仅适用于设备声明 `alerts` 能力的型号（如 `HBP_USB3_4CH_ADC`）。不支持的设备会抛出 `FeatureNotSupportedError`。
 
 
 阈值规则支持 `overcurrent`（过流）、`undercurrent`（欠流）、`overvoltage`（过压）、`undervoltage`（欠压）、`overpower`（过功率）五种类型，阈值单位分别为 mA、mA、mV、mV、mW。比较器阈值按设备声明量化，布局与限制见[协议说明](./docs/protocol_cn.md)。
@@ -881,7 +918,7 @@ hub.get_default_usb2_dataline_status(1,2,3,4)
 #### `set_default_usb3_dataline_status(*channels, enable, status=None)`
 
 
-> **注意**: 此 API 仅适用于声明 `device.default_usb3_data` 能力的型号（如 `HBP_USB3_4CH_ADV`）。不支持的设备会抛出 `FeatureNotSupportedError`。
+> **注意**: 此 API 仅适用于声明 `device.default_usb3_data` 能力的型号（如 `HBP_USB3_4CH_ADC`）。不支持的设备会抛出 `FeatureNotSupportedError`。
 
 
 **描述**：设置指定通道 USB3.0 数据的上电默认状态，并保存到设备。设置保存成功后不立即改变当前数据连接，在设备上电恢复时生效。
@@ -910,7 +947,7 @@ hub.set_default_usb3_dataline_status(1, 2, enable=1, status=0)
 #### `get_default_usb3_dataline_status(*channels)`
 
 
-> **注意**: 此 API 仅适用于声明 `device.default_usb3_data` 能力的型号（如 `HBP_USB3_4CH_ADV`）。不支持的设备会抛出 `FeatureNotSupportedError`。
+> **注意**: 此 API 仅适用于声明 `device.default_usb3_data` 能力的型号（如 `HBP_USB3_4CH_ADC`）。不支持的设备会抛出 `FeatureNotSupportedError`。
 
 
 **描述**：查询一个或多个通道的 USB3.0 数据上电默认状态。
@@ -1219,27 +1256,6 @@ hub.set_channel_power(*channels, state=1)
 ```
 
 
-#### `get_identity()`
-
-
-**描述**：读取缓存的设备身份信息，包括串口路径、序列号、地址、别名、型号、通道数、硬件/固件版本、工作模式等。字段值为原始类型，可直接序列化为 JSON；与 `get_device_info()` 不同，缺失的值保持 `None` 而不是 `"N/A"`。
-
-
-**相关**：能力、规格、Hub 身份等声明信息推荐使用 `get_capability()`；MCU 序列号、地址及版本使用 `get_identity()`；`get_device_info()` 保留为旧版汇总/重新查询接口，不再推荐作为普通读取入口。
-
-
-**返回值**：`dict`：设备身份信息字典。
-
-
-**示例**：
-
-
-```python
-identity = hub.get_identity()
-print(identity["model"], identity["serial"])
-```
-
-
 #### `get_product_type()`
 
 
@@ -1259,8 +1275,10 @@ product_type = hub.get_product_type()
 
 #### `get_capability(refresh=False)`
 
+当前五款固件使用 `protocol.capability_schema = 2`，返回身份、协议、能力、规格、出厂默认值、诊断和选装件七组。
 
-**描述**：返回固件 JSON 能力声明的 Python 字典（独立副本），包含摘要及已声明的详情分组。默认读取连接时缓存；没有固件声明时返回 `None`，不按型号伪造字段。  
+
+**描述**：返回固件二进制能力声明的 Python 字典（独立副本），包含摘要和已声明详情分组中的公开字段。出厂签名槽等内部工位数据不随此接口返回。型号、固件版本和序列号可通过产品信息接口读取。默认读取连接时缓存；没有固件声明时返回 `None`，不按型号伪造字段。
 顶层能力可能是布尔值，也可能是带 `supported` 的字典，以固件声明结构为准。  
 需要 JSON 文本时使用 `json.dumps(caps, ensure_ascii=False)`。
 
@@ -1278,7 +1296,7 @@ product_type = hub.get_product_type()
 ```python
 caps = hub.get_capability()
 if caps:
-    measurement = caps.get("measurement")
+    measurement = caps.get("capabilities", caps).get("measurement")
     supported = measurement is True or (
         isinstance(measurement, dict) and measurement.get("supported") is True
     )
@@ -1287,10 +1305,32 @@ if caps:
 ```
 
 
+
+#### `get_product_subtype()`
+
+读取已缓存的产品配置位掩码。未声明或字段无效时返回 `None`，未知位保留。
+
+| 常量 | 位掩码 | 配置 |
+| --- | --- | --- |
+| `SUBTYPE_NONE` | `0x00` | 标准版 |
+| `SUBTYPE_ADC` | `0x01` | 外部高精度 ADC |
+| `SUBTYPE_ETH` | `0x02` | 以太网 |
+
+外部高精度 ADC＋以太网版为 `0x03`。内部 ADC 不设置 `SUBTYPE_ADC`。type ID 保持不变；七口外部高精度 ADC 版仍为 `0x03`，USB3 四口各配置共用 `0x04`。
+
+```python
+from smartusbhub import SUBTYPE_ADC, SUBTYPE_ETH
+
+subtype = hub.get_product_subtype()
+if subtype is not None:
+    has_external_adc = bool(subtype & SUBTYPE_ADC)
+    has_ethernet = bool(subtype & SUBTYPE_ETH)
+```
+
 #### `get_product_name()`
 
 
-**描述**：查询当前连接设备的产品名称，例如 `HBP_USB2_4CH` 或 `HBP_USB2_7CH_ADV`。
+**描述**：查询当前连接设备的产品名称，例如 `HBP_USB2_4CH` 或 `HBP_USB2_7CH_ADC`。
 
 
 **返回值**：`str` 或 `None`：产品名称，若无响应则返回 `None`。
@@ -1380,7 +1420,7 @@ firmware_version = hub.get_firmware_version()
 **描述**：查询设备的硬件版本。
 
 
-**返回值**：`int` 或 `None`：硬件版本，若无响应则返回 `None`。
+**返回值**：包含整数字段 `hardware_version`（硬件版本）和 `revision`（修订号）的字典。超时返回 `None`。
 
 
 **示例**：
